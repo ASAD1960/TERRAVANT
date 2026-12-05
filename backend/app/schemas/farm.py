@@ -1,4 +1,4 @@
-from datetime import date, datetime
+﻿from datetime import date, datetime
 
 from pydantic import BaseModel, Field, field_validator
 
@@ -88,6 +88,15 @@ class SoilIn(BaseModel):
     test_method: str | None = Field(default=None, max_length=120)
     report_reference: str | None = Field(default=None, max_length=100)
     tested_on: date | None = None
+    nitrogen_unit: str | None = Field(default=None, max_length=24)
+    nitrogen_method: str | None = Field(default=None, max_length=120)
+    phosphorus_unit: str | None = Field(default=None, max_length=24)
+    phosphorus_method: str | None = Field(default=None, max_length=120)
+    potassium_unit: str | None = Field(default=None, max_length=24)
+    potassium_method: str | None = Field(default=None, max_length=120)
+    electrical_conductivity: float | None = Field(default=None, ge=0)
+    ec_unit: str | None = Field(default=None, max_length=24)
+    ec_method: str | None = Field(default=None, max_length=120)
 
 
 class SoilOut(SoilIn, ORM):
@@ -113,3 +122,4 @@ class CropOut(ORM):
     category: str | None
     description: str | None
     growing_season: str | None
+

@@ -1,4 +1,4 @@
-import { zodResolver } from "@hookform/resolvers/zod";
+﻿import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
@@ -35,9 +35,15 @@ export default function Fertilizer() {
           ]}
         />
         <SelectField label="Crop" {...register("crop_name")} error={err("crop_name")} options={[{ value: "", label: "Choose a crop" }, ...(crops.data ?? []).map((c) => ({ value: c.crop_name, label: titleCase(c.crop_name) }))]} />
-        <TextField label="Nitrogen (mg/kg)" hint="Leave blank if not tested" type="number" step="any" {...register("nitrogen")} error={err("nitrogen")} />
-        <TextField label="Phosphorus (mg/kg)" type="number" step="any" {...register("phosphorus")} error={err("phosphorus")} />
-        <TextField label="Potassium (mg/kg)" type="number" step="any" {...register("potassium")} error={err("potassium")} />
+        <TextField label="Nitrogen" hint="Leave blank if not tested" type="number" step="any" {...register("nitrogen")} error={err("nitrogen")} />
+        <TextField label="Phosphorus" type="number" step="any" {...register("phosphorus")} error={err("phosphorus")} />
+        <TextField label="Potassium" type="number" step="any" {...register("potassium")} error={err("potassium")} />
+        <TextField label="Nitrogen unit" placeholder="As shown on report" {...register("nitrogen_unit")} />
+        <TextField label="Nitrogen test method" placeholder="e.g. laboratory method" {...register("nitrogen_method")} />
+        <TextField label="Phosphorus unit" placeholder="As shown on report" {...register("phosphorus_unit")} />
+        <TextField label="Phosphorus test method" placeholder="e.g. laboratory method" {...register("phosphorus_method")} />
+        <TextField label="Potassium unit" placeholder="As shown on report" {...register("potassium_unit")} />
+        <TextField label="Potassium test method" placeholder="e.g. laboratory method" {...register("potassium_method")} />
         <TextField label="Soil pH" type="number" step="any" {...register("ph")} error={err("ph")} />
         <SelectField
           label="Growth stage (optional)"
@@ -52,7 +58,7 @@ export default function Fertilizer() {
             { value: "harvest", label: "Harvest" },
           ]}
 />
-        <div className="sm:col-span-2 lg:col-span-3"><button type="submit" className="btn" disabled={m.isPending}>{m.isPending ? "Checking…" : "Get guidance"}</button></div>
+        <div className="sm:col-span-2 lg:col-span-3"><button type="submit" className="btn" disabled={m.isPending}>{m.isPending ? "Checkingâ€¦" : "Get guidance"}</button></div>
       </form>
       <div className="mt-10" aria-live="polite">
         {m.error && <Banner kind="error">{(m.error as Error).message}</Banner>}
@@ -65,6 +71,7 @@ export default function Fertilizer() {
                   <div key={k}>
                     <dt className="text-sm text-muted">{titleCase(k)}</dt>
                     <dd className="mt-1 text-2xl font-extrabold tabular-nums">{v.value} <span className="text-xs font-normal text-muted">{v.unit}</span></dd>
+                    <dd className="mt-1 text-xs text-muted">{v.method || "Test method not recorded"}</dd>
                     <dd className="mt-1 text-xs text-muted">Not interpreted ? laboratory calibration required</dd>
                     <dd className="mt-1 text-xs text-muted">{SOURCE_LABEL[r.soil_context.measurement_sources[k]] ?? "Unknown source"}</dd>
                   </div>
@@ -78,6 +85,19 @@ export default function Fertilizer() {
                 <div><dt className="text-muted">Test method</dt><dd>{r.soil_context.test_method || "Not specified"}</dd></div>
                 <div><dt className="text-muted">Report reference</dt><dd>{r.soil_context.report_reference || "Not specified"}</dd></div>
                 <div><dt className="text-muted">Test date</dt><dd>{r.soil_context.tested_on || "Not specified"}</dd></div>
+                <div>
+                  <dt className="text-muted">Electrical conductivity</dt>
+                  <dd>
+                    {r.soil_context.electrical_conductivity
+                      ? `${r.soil_context.electrical_conductivity.value} ${r.soil_context.electrical_conductivity.unit || "unit not recorded"}`
+                      : "Not recorded"}
+                  </dd>
+                  {r.soil_context.electrical_conductivity?.method && (
+                    <dd className="text-xs text-muted">
+                      Method: {r.soil_context.electrical_conductivity.method}
+                    </dd>
+                  )}
+                </div>
               </dl>
               {!r.soil_context.laboratory && <p className="mt-3 text-xs text-muted">No laboratory provenance was supplied with this request. Verify the original report before relying on its measurements.</p>}
             </section>
@@ -90,3 +110,5 @@ export default function Fertilizer() {
     </>
   );
 }
+
+

@@ -1,4 +1,4 @@
-
+﻿
 import uuid
 from pathlib import Path
 
@@ -440,6 +440,32 @@ def fertilizer(
                 if values[key] is None:
                     values[key] = getattr(soil_record, key)
 
+    measurement_metadata = {}
+    measurement_sources = {}
+
+    for nutrient in ("nitrogen", "phosphorus", "potassium"):
+        manual_value = getattr(body, nutrient)
+        saved_value = getattr(soil_record, nutrient, None) if soil_record else None
+        use_manual = manual_value is not None
+
+        measurement_metadata[nutrient] = {
+            "unit": (
+                getattr(body, f"{nutrient}_unit") if use_manual
+                else getattr(soil_record, f"{nutrient}_unit", None) if soil_record
+                else None
+            ),
+            "method": (
+                getattr(body, f"{nutrient}_method") if use_manual
+                else getattr(soil_record, f"{nutrient}_method", None) if soil_record
+                else None
+            ),
+        }
+        measurement_sources[nutrient] = (
+            "manual" if use_manual
+            else "saved_soil_record" if saved_value is not None
+            else "missing"
+        )
+
     soil_context = {
         "laboratory": soil_record.laboratory if soil_record else None,
         "test_method": soil_record.test_method if soil_record else None,
@@ -452,15 +478,24 @@ def fertilizer(
             soil_record.recorded_at.isoformat() if soil_record else None
         ),
         "measurement_sources": {
-            key: (
-                "manual" if getattr(body, key) is not None
-                else "saved_soil_record" if soil_record and getattr(soil_record, key) is not None
+            **measurement_sources,
+            "ph": (
+                "manual" if body.ph is not None
+                else "saved_soil_record" if soil_record and soil_record.ph is not None
                 else "missing"
-            )
-            for key in values
+            ),
         },
+        "measurement_metadata": measurement_metadata,
+        "electrical_conductivity": (
+            {
+                "value": float(soil_record.electrical_conductivity),
+                "unit": soil_record.ec_unit,
+                "method": soil_record.ec_method,
+            }
+            if soil_record and soil_record.electrical_conductivity is not None
+            else None
+        ),
     }
-
     try:
         res = fert.recommend(
             body.crop_name,
@@ -469,6 +504,7 @@ def fertilizer(
             values["potassium"],
             values["ph"],
             body.growth_stage,
+            measurement_metadata=measurement_metadata,
         )
         if soil_record:
             res["guidance"].append(
@@ -535,3 +571,5 @@ def fertilizer_history(
         q = q.where(FertilizerRecommendation.user_id == user.id)
 
     return db.scalars(q).all()
+
+

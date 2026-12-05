@@ -1,6 +1,6 @@
-import { z } from "zod";
+﻿import { z } from "zod";
 
-// Empty inputs arrive as "" — treat them as undefined (optional: skipped, required: error).
+// Empty inputs arrive as "" â€” treat them as undefined (optional: skipped, required: error).
 const blankToUndef = (v: unknown) => (v === "" || v === null || (typeof v === "number" && Number.isNaN(v)) ? undefined : v);
 // Required numbers: a blank input must be an error, never silently coerced to 0.
 const reqNum = (min: number, max: number, label: string) =>
@@ -43,6 +43,12 @@ export const yieldSchema = z.object({
 export const fertilizerSchema = z.object({
   field_id: z.string().optional(),
   crop_name: z.string().min(2, "Choose a crop"), nitrogen: optNum(0, 2000), phosphorus: optNum(0, 2000), potassium: optNum(0, 5000),
+  nitrogen_unit: z.string().max(24).optional(),
+  nitrogen_method: z.string().max(120).optional(),
+  phosphorus_unit: z.string().max(24).optional(),
+  phosphorus_method: z.string().max(120).optional(),
+  potassium_unit: z.string().max(24).optional(),
+  potassium_method: z.string().max(120).optional(),
   ph: optNum(3, 11),
   growth_stage: z.enum(["sowing", "vegetative", "flowering", "fruiting", "maturity", "harvest"]).optional(),
 });
@@ -62,3 +68,4 @@ export const resetPasswordSchema = z.object({
   path: ["confirm_password"],
   message: "Passwords do not match",
 });
+

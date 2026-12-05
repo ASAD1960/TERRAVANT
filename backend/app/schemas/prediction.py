@@ -1,4 +1,4 @@
-from datetime import datetime
+﻿from datetime import datetime
 
 from pydantic import BaseModel, Field
 
@@ -10,7 +10,7 @@ class CropPredictIn(BaseModel):
     nitrogen: float = Field(ge=0, le=300, description="Soil N (kg/ha index)")
     phosphorus: float = Field(ge=0, le=300)
     potassium: float = Field(ge=0, le=300)
-    temperature: float = Field(ge=-10, le=55, description="Mean temperature, °C")
+    temperature: float = Field(ge=-10, le=55, description="Mean temperature, Â°C")
     humidity: float = Field(ge=0, le=100, description="Relative humidity, %")
     ph: float = Field(ge=3, le=11)
     rainfall: float = Field(ge=0, le=3000, description="Rainfall, mm")
@@ -126,6 +126,12 @@ class FertilizerIn(BaseModel):
     nitrogen: float | None = Field(default=None, ge=0, le=2000)
     phosphorus: float | None = Field(default=None, ge=0, le=2000)
     potassium: float | None = Field(default=None, ge=0, le=5000)
+    nitrogen_unit: str | None = Field(default=None, max_length=24)
+    nitrogen_method: str | None = Field(default=None, max_length=120)
+    phosphorus_unit: str | None = Field(default=None, max_length=24)
+    phosphorus_method: str | None = Field(default=None, max_length=120)
+    potassium_unit: str | None = Field(default=None, max_length=24)
+    potassium_method: str | None = Field(default=None, max_length=120)
     ph: float | None = Field(default=None, ge=3, le=11)
     growth_stage: str | None = Field(default=None, max_length=48)
 
@@ -149,3 +155,4 @@ class FertilizerRow(ORM):
     crop_name: str
     recommendation: dict
     created_at: datetime
+

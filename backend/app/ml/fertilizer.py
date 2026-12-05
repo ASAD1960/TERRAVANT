@@ -2,11 +2,11 @@
 
 """Evidence-aware fertilizer guidance.
 
-This module records measurements but does not infer nutrient deficiency from
-unvalidated generic thresholds or prescribe fertilizer application rates.
+Records soil measurements without inferring nutrient deficiency from
+unvalidated thresholds or prescribing fertilizer application rates.
 """
 
-RULESET_VERSION = "0.3-evidence-aware"
+RULESET_VERSION = "0.4-measurement-aware"
 
 GROWTH_STAGES = {
     "sowing", "vegetative", "flowering",
@@ -56,6 +56,7 @@ def recommend(
     potassium=None,
     ph=None,
     growth_stage=None,
+    measurement_metadata=None,
 ) -> dict:
     if not isinstance(crop_name, str) or not crop_name.strip():
         raise ValueError("Crop name is required.")
@@ -69,6 +70,11 @@ def recommend(
         if growth_stage not in GROWTH_STAGES:
             raise ValueError("Unsupported growth stage.")
 
+    if measurement_metadata is None:
+        measurement_metadata = {}
+    if not isinstance(measurement_metadata, dict):
+        raise ValueError("Invalid nutrient measurement metadata.")
+
     values = {
         "nitrogen": nitrogen,
         "phosphorus": phosphorus,
@@ -80,6 +86,18 @@ def recommend(
     reasons = []
 
     for name, value in values.items():
+        metadata = measurement_metadata.get(name) or {}
+        if not isinstance(metadata, dict):
+            raise ValueError(f"Invalid {name} measurement metadata.")
+
+        unit = metadata.get("unit")
+        method = metadata.get("method")
+
+        if unit is not None and (not isinstance(unit, str) or len(unit) > 24):
+            raise ValueError(f"Invalid {name} measurement unit.")
+        if method is not None and (not isinstance(method, str) or len(method) > 120):
+            raise ValueError(f"Invalid {name} measurement method.")
+
         if value is None:
             reasons.append(f"No {name} measurement provided.")
             continue
@@ -89,14 +107,21 @@ def recommend(
             "value": number,
             "status": "not_interpreted",
             "reference_range": None,
-            "unit": "mg/kg",
+            "unit": unit.strip() if unit and unit.strip() else "unknown",
+            "method": method.strip() if method and method.strip() else None,
         }
+
+        if not unit or not unit.strip():
+            reasons.append(f"No unit recorded for {name}.")
+        if not method or not method.strip():
+            reasons.append(f"No laboratory test method recorded for {name}.")
 
     if nutrient_status:
         guidance.append(
-            "Nutrient measurements have been recorded, but deficiency or "
-            "sufficiency has not been classified. Interpretation requires "
-            "the laboratory method, units and applicable Punjab calibration."
+            "Nutrient measurements are recorded without deficiency or "
+            "sufficiency classification. Interpretation requires verified "
+            "units, nutrient-specific laboratory methods and applicable "
+            "Punjab calibration."
         )
 
     if ph is None:
@@ -132,8 +157,8 @@ def recommend(
         "guidance": guidance,
         "needs_lab_test": True,
         "lab_test_reasons": reasons or [
-            "Obtain or verify a laboratory report with its test methods and units "
-            "before interpreting nutrient measurements."
+            "Verify the laboratory report, nutrient-specific methods and units "
+            "against applicable Punjab calibration before interpreting results."
         ],
         "ruleset_version": RULESET_VERSION,
         "disclaimer": (

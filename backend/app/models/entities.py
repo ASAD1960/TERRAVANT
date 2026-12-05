@@ -156,6 +156,15 @@ class SoilRecord(UUIDMixin, Base):
     test_method: Mapped[str | None] = mapped_column(String(120))
     report_reference: Mapped[str | None] = mapped_column(String(100))
     tested_on: Mapped[date | None] = mapped_column(Date)
+    nitrogen_unit: Mapped[str | None] = mapped_column(String(24))
+    nitrogen_method: Mapped[str | None] = mapped_column(String(120))
+    phosphorus_unit: Mapped[str | None] = mapped_column(String(24))
+    phosphorus_method: Mapped[str | None] = mapped_column(String(120))
+    potassium_unit: Mapped[str | None] = mapped_column(String(24))
+    potassium_method: Mapped[str | None] = mapped_column(String(120))
+    electrical_conductivity: Mapped[float | None] = mapped_column(Numeric(10, 3))
+    ec_unit: Mapped[str | None] = mapped_column(String(24))
+    ec_method: Mapped[str | None] = mapped_column(String(120))
     recorded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
 
@@ -268,4 +277,5 @@ class AuditLog(UUIDMixin, Base):
     resource: Mapped[str | None] = mapped_column(String(80))
     details: Mapped[dict | None] = mapped_column(JSONType)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
 

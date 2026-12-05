@@ -1,4 +1,4 @@
-export interface User {
+﻿export interface User {
   id: string; full_name: string; email: string; phone: string | null; organization: string | null;
   language: string; status: string; role_names: string[]; created_at: string;
 }
@@ -27,6 +27,7 @@ export interface FertilizerResult {
     status: string;
     reference_range: [number, number] | null;
     unit: string;
+    method: string | null;
   }>;
   soil_context: {
     laboratory: string | null;
@@ -35,6 +36,8 @@ export interface FertilizerResult {
     tested_on: string | null;
     recorded_at: string | null;
     measurement_sources: Record<string, "manual" | "saved_soil_record" | "missing">;
+    measurement_metadata: Record<string, { unit: string | null; method: string | null }>;
+    electrical_conductivity: { value: number; unit: string | null; method: string | null } | null;
   };
   ph_status: { value: number; status: string; note: string } | null;
   guidance: string[];
@@ -54,4 +57,5 @@ export interface WeatherForecast {
 }
 export interface NotificationItem { id: string; title: string; message: string; is_read: boolean; created_at: string }
 export interface Crop { id: string; crop_name: string; category: string | null; growing_season: string | null }
+
 

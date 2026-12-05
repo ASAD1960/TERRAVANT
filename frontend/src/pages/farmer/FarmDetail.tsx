@@ -11,40 +11,125 @@ import { dateShort, num } from "../../utils/format";
 import { fieldSchema } from "../../utils/schemas";
 
 type Form = z.input<typeof fieldSchema>;
-interface Soil { id: string; nitrogen: number | null; phosphorus: number | null; potassium: number | null; ph: number | null; recorded_at: string; laboratory: string | null; test_method: string | null; report_reference: string | null; tested_on: string | null }
+interface Soil {
+  id: string;
+  nitrogen: number | null; phosphorus: number | null; potassium: number | null;
+  ph: number | null; electrical_conductivity: number | null;
+  nitrogen_unit: string | null; nitrogen_method: string | null;
+  phosphorus_unit: string | null; phosphorus_method: string | null;
+  potassium_unit: string | null; potassium_method: string | null;
+  ec_unit: string | null; ec_method: string | null;
+  recorded_at: string; laboratory: string | null; test_method: string | null;
+  report_reference: string | null; tested_on: string | null;
+}
 
 function SoilPanel({ fieldId }: { fieldId: string }) {
   const qc = useQueryClient();
   const { data } = useQuery({ queryKey: ["soil", fieldId], queryFn: () => api<Soil[]>(`/fields/${fieldId}/soil`) });
-  const [vals, setVals] = useState({ nitrogen: "", phosphorus: "", potassium: "", ph: "" });
-  const [meta, setMeta] = useState({ laboratory: "", test_method: "", report_reference: "", tested_on: "" });
-  const add = useMutation({
-    mutationFn: () => api(`/fields/${fieldId}/soil`, { json: { ...Object.fromEntries(Object.entries(vals).map(([k, v]) => [k, v === "" ? null : Number(v)])), ...Object.fromEntries(Object.entries(meta).map(([k, v]) => [k, v === "" ? null : v])) } }),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ["soil", fieldId] }); setVals({ nitrogen: "", phosphorus: "", potassium: "", ph: "" }); setMeta({ laboratory: "", test_method: "", report_reference: "", tested_on: "" }); },
+
+  const [vals, setVals] = useState({
+    nitrogen: "", phosphorus: "", potassium: "", ph: "", electrical_conductivity: "",
   });
+  const [meta, setMeta] = useState({
+    laboratory: "", test_method: "", report_reference: "", tested_on: "",
+    nitrogen_unit: "", nitrogen_method: "", phosphorus_unit: "", phosphorus_method: "",
+    potassium_unit: "", potassium_method: "", ec_unit: "", ec_method: "",
+  });
+
+  const add = useMutation({
+    mutationFn: () => api(`/fields/${fieldId}/soil`, {
+      json: {
+        ...Object.fromEntries(Object.entries(vals).map(([k, v]) => [k, v === "" ? null : Number(v)])),
+        ...Object.fromEntries(Object.entries(meta).map(([k, v]) => [k, v === "" ? null : v])),
+      },
+    }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["soil", fieldId] });
+      setVals({ nitrogen: "", phosphorus: "", potassium: "", ph: "", electrical_conductivity: "" });
+      setMeta({
+        laboratory: "", test_method: "", report_reference: "", tested_on: "",
+        nitrogen_unit: "", nitrogen_method: "", phosphorus_unit: "", phosphorus_method: "",
+        potassium_unit: "", potassium_method: "", ec_unit: "", ec_method: "",
+      });
+    },
+  });
+
+  const nutrients = [
+    { key: "nitrogen", label: "Nitrogen" },
+    { key: "phosphorus", label: "Phosphorus" },
+    { key: "potassium", label: "Potassium" },
+  ] as const;
+
   return (
     <div className="mt-4 border-l-2 border-leaf pl-4">
       <p className="text-sm font-semibold">Soil tests</p>
       {data?.length ? (
         <>
-        <table className="mt-2 w-full text-sm"><thead className="text-left text-xs text-muted"><tr><th className="py-1 font-medium">Date</th><th className="font-medium">N</th><th className="font-medium">P</th><th className="font-medium">K</th><th className="font-medium">pH</th></tr></thead>
-          <tbody>{data.slice(0, 3).map((s) => <tr key={s.id} className="tabular-nums"><td className="py-1">{dateShort(s.tested_on || s.recorded_at)}</td><td>{num(s.nitrogen)}</td><td>{num(s.phosphorus)}</td><td>{num(s.potassium)}</td><td>{num(s.ph, 2)}</td></tr>)}</tbody></table><div className="mt-2 space-y-1">{data.slice(0, 3).filter((s) => s.laboratory || s.test_method || s.report_reference).map((s) => <p key={s.id} className="text-xs text-muted">{s.laboratory || "Laboratory not specified"}{s.test_method ? ` · ${s.test_method}` : ""}{s.report_reference ? ` · Ref: ${s.report_reference}` : ""}</p>)}</div>
+          <table className="mt-2 w-full text-sm">
+            <thead className="text-left text-xs text-muted">
+              <tr><th className="py-1">Date</th><th>N</th><th>P</th><th>K</th><th>pH</th><th>EC</th></tr>
+            </thead>
+            <tbody>
+              {data.slice(0, 3).map((s) => (
+                <tr key={s.id} className="tabular-nums">
+                  <td className="py-1">{dateShort(s.tested_on || s.recorded_at)}</td>
+                  <td>{num(s.nitrogen)} {s.nitrogen_unit || ""}</td>
+                  <td>{num(s.phosphorus)} {s.phosphorus_unit || ""}</td>
+                  <td>{num(s.potassium)} {s.potassium_unit || ""}</td>
+                  <td>{num(s.ph, 2)}</td>
+                  <td>{s.electrical_conductivity == null ? "—" : `${s.electrical_conductivity} ${s.ec_unit || ""}`}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <div className="mt-2 space-y-1">
+            {data.slice(0, 3).map((s) => (
+              <p key={s.id} className="text-xs text-muted">
+                {s.laboratory || "Laboratory not specified"}
+                {s.test_method ? ` · ${s.test_method}` : ""}
+                {s.report_reference ? ` · Ref: ${s.report_reference}` : ""}
+              </p>
+            ))}
+          </div>
         </>
       ) : <p className="text-sm text-muted">No soil tests recorded.</p>}
-      <form className="mt-3 grid grid-cols-2 items-end gap-3 sm:grid-cols-5" aria-busy={add.isPending} onSubmit={(e) => { e.preventDefault(); add.mutate(); }}>
-        {(["nitrogen", "phosphorus", "potassium", "ph"] as const).map((k) => (
-          <TextField key={k} label={k === "ph" ? "pH" : k[0].toUpperCase() + k.slice(1)} type="number" step="any" min={0} value={vals[k]} onChange={(e) => setVals({ ...vals, [k]: e.target.value })} id={`${fieldId}-${k}`} />
+
+      <form className="mt-3 grid grid-cols-2 items-end gap-3 sm:grid-cols-3" aria-busy={add.isPending}
+        onSubmit={(e) => { e.preventDefault(); add.mutate(); }}>
+        <p className="col-span-2 text-xs font-semibold text-muted sm:col-span-3">Nutrient measurements</p>
+        {nutrients.map(({ key, label }) => (
+          <TextField key={key} label={label} type="number" step="any" min={0}
+            value={vals[key]} onChange={(e) => setVals({ ...vals, [key]: e.target.value })} />
         ))}
-        <button type="submit" className="btn-quiet" disabled={add.isPending || Object.values(vals).every((v) => v === "")}>Add test</button>
-      </form>
-      {add.error && <p className="err">{(add.error as Error).message}</p>}
-      <div className="mt-3 grid grid-cols-2 gap-3">
+        <TextField label="Soil pH" type="number" step="any" value={vals.ph}
+          onChange={(e) => setVals({ ...vals, ph: e.target.value })} />
+        <TextField label="Electrical conductivity" type="number" step="any" min={0}
+          value={vals.electrical_conductivity}
+          onChange={(e) => setVals({ ...vals, electrical_conductivity: e.target.value })} />
+
+        <p className="col-span-2 mt-2 text-xs font-semibold text-muted sm:col-span-3">Nutrient units and methods</p>
+        {nutrients.map(({ key, label }) => (
+          <div key={`${key}-metadata`} className="contents">
+            <TextField label={`${label} unit`} value={meta[`${key}_unit`]}
+              onChange={(e) => setMeta({ ...meta, [`${key}_unit`]: e.target.value })} />
+            <TextField label={`${label} test method`} value={meta[`${key}_method`]}
+              onChange={(e) => setMeta({ ...meta, [`${key}_method`]: e.target.value })} />
+          </div>
+        ))}
+        <TextField label="EC unit" value={meta.ec_unit} onChange={(e) => setMeta({ ...meta, ec_unit: e.target.value })} />
+        <TextField label="EC test method" value={meta.ec_method} onChange={(e) => setMeta({ ...meta, ec_method: e.target.value })} />
+
+        <p className="col-span-2 mt-2 text-xs font-semibold text-muted sm:col-span-3">Laboratory report details</p>
         <TextField label="Laboratory" value={meta.laboratory} onChange={(e) => setMeta({ ...meta, laboratory: e.target.value })} />
-        <TextField label="Test method" value={meta.test_method} onChange={(e) => setMeta({ ...meta, test_method: e.target.value })} />
+        <TextField label="General test method" value={meta.test_method} onChange={(e) => setMeta({ ...meta, test_method: e.target.value })} />
         <TextField label="Report reference" value={meta.report_reference} onChange={(e) => setMeta({ ...meta, report_reference: e.target.value })} />
         <TextField label="Test date" type="date" value={meta.tested_on} onChange={(e) => setMeta({ ...meta, tested_on: e.target.value })} />
-      </div>
-      <p className="hint">N, P, K in mg/kg from a laboratory report. Add the lab details when available.</p>
+
+        <button type="submit" className="btn-quiet"
+          disabled={add.isPending || Object.values(vals).every((v) => v === "")}>Add test</button>
+      </form>
+      {add.error && <p className="err mt-2">{(add.error as Error).message}</p>}
+      <p className="hint mt-2">Enter units and methods exactly as shown on the laboratory report. Do not assume a unit.</p>
     </div>
   );
 }
@@ -95,5 +180,6 @@ export default function FarmDetail() {
     </>
   );
 }
+
 
 
