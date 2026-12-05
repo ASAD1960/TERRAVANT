@@ -1,49 +1,19 @@
+﻿import math
 
-import math
+"""Evidence-aware fertilizer guidance.
 
-"""Rule-based fertilizer guidance (hybrid-ready).
-
-Thresholds are generic placeholders and require validation against current
-Punjab agronomic guidance before production use. Outputs are qualitative;
-this module never provides fertilizer dosage figures.
+This module records measurements but does not infer nutrient deficiency from
+unvalidated generic thresholds or prescribe fertilizer application rates.
 """
 
-RULESET_VERSION = "0.2-generic"
+RULESET_VERSION = "0.3-evidence-aware"
 
 GROWTH_STAGES = {
-    "sowing",
-    "vegetative",
-    "flowering",
-    "fruiting",
-    "maturity",
-    "harvest",
+    "sowing", "vegetative", "flowering",
+    "fruiting", "maturity", "harvest",
 }
 
-THRESHOLDS = {
-    "nitrogen": (20.0, 60.0),
-    "phosphorus": (7.0, 20.0),
-    "potassium": (80.0, 180.0),
-}
-
-CROP_NOTES = {
-    "wheat": "Wheat responds strongly to nitrogen and phosphorus; timing across growth stages matters.",
-    "rice": "Rice nutrient management depends on water regime; nitrogen is typically split across stages.",
-    "cotton": "Cotton is sensitive to potassium and nitrogen balance during boll development.",
-    "maize": "Maize has high nitrogen demand during rapid vegetative growth.",
-    "sugarcane": "Sugarcane is a long-duration, high-nutrient-demand crop; ratoon crops need separate planning.",
-}
-
-ADVICE = {
-    ("nitrogen", "low"): "Soil nitrogen appears low: a nitrogen source may benefit this crop. Confirm requirements locally.",
-    ("nitrogen", "high"): "Soil nitrogen appears high: avoid additional nitrogen until a test confirms need.",
-    ("phosphorus", "low"): "Soil phosphorus appears low: phosphorus management should be guided by a soil test.",
-    ("phosphorus", "high"): "Soil phosphorus appears high: additional phosphorus may not add benefit.",
-    ("potassium", "low"): "Soil potassium appears low: potassium management may improve crop quality and stress tolerance.",
-    ("potassium", "high"): "Soil potassium appears high: additional potassium may not be needed.",
-    ("nitrogen", "adequate"): "Nitrogen appears adequate; maintain normal crop-stage monitoring.",
-    ("phosphorus", "adequate"): "Phosphorus appears adequate; follow locally recommended management.",
-    ("potassium", "adequate"): "Potassium appears adequate; no corrective action is indicated by this test.",
-}
+NUTRIENTS = ("nitrogen", "phosphorus", "potassium")
 
 
 def _validate_measurement(name: str, value: float) -> float:
@@ -58,27 +28,25 @@ def _validate_measurement(name: str, value: float) -> float:
     return number
 
 
-def classify(nutrient: str, value: float) -> str:
-    if nutrient not in THRESHOLDS:
-        raise ValueError("Unsupported nutrient.")
-
-    value = _validate_measurement(nutrient, value)
-    low, high = THRESHOLDS[nutrient]
-    return "low" if value < low else "high" if value > high else "adequate"
-
-
 def ph_status(ph: float) -> dict:
     ph = _validate_measurement("pH", ph)
     if not 3 <= ph <= 11:
         raise ValueError("Soil pH must be between 3 and 11.")
 
     if ph < 5.5:
-        return {"value": ph, "status": "acidic", "note": "Strongly acidic soils require retesting and local agronomic advice."}
-    if ph > 8.5:
-        return {"value": ph, "status": "strongly_alkaline", "note": "Possible sodic or calcareous conditions; seek local agronomic advice."}
-    if ph > 7.8:
-        return {"value": ph, "status": "alkaline", "note": "Alkaline conditions may limit micronutrient availability."}
-    return {"value": ph, "status": "suitable", "note": "pH is within a generally workable range."}
+        status = "acidic"
+        note = "Acidic reaction detected. Confirm with a laboratory and assess the soil's amendment requirements."
+    elif ph > 8.5:
+        status = "strongly_alkaline"
+        note = "Strongly alkaline reaction detected. Further assessment may be needed for salinity, sodicity and nutrient availability."
+    elif ph > 7.8:
+        status = "alkaline"
+        note = "Alkaline reaction detected. Some nutrient availability may be affected; interpret alongside soil-test results."
+    else:
+        status = "screening_range"
+        note = "pH recorded. This screening result alone does not establish overall soil suitability."
+
+    return {"value": ph, "status": status, "note": note}
 
 
 def recommend(
@@ -91,6 +59,8 @@ def recommend(
 ) -> dict:
     if not isinstance(crop_name, str) or not crop_name.strip():
         raise ValueError("Crop name is required.")
+
+    crop = crop_name.strip().lower()
 
     if growth_stage is not None:
         if not isinstance(growth_stage, str):
@@ -105,7 +75,7 @@ def recommend(
         "potassium": potassium,
     }
 
-    status = {}
+    nutrient_status = {}
     guidance = []
     reasons = []
 
@@ -115,47 +85,61 @@ def recommend(
             continue
 
         number = _validate_measurement(name, value)
-        level = classify(name, number)
-        status[name] = {
+        nutrient_status[name] = {
             "value": number,
-            "status": level,
-            "reference_range": THRESHOLDS[name],
+            "status": "not_interpreted",
+            "reference_range": None,
+            "unit": "mg/kg",
         }
-        guidance.append(ADVICE[(name, level)])
 
-    ph_info = ph_status(ph) if ph is not None else None
+    if nutrient_status:
+        guidance.append(
+            "Nutrient measurements have been recorded, but deficiency or "
+            "sufficiency has not been classified. Interpretation requires "
+            "the laboratory method, units and applicable Punjab calibration."
+        )
 
-    if ph_info is None:
+    if ph is None:
         reasons.append("No soil pH provided.")
-    elif ph_info["status"] != "suitable":
+        ph_info = None
+    else:
+        ph_info = ph_status(ph)
         guidance.append(ph_info["note"])
-        if ph_info["status"] in ("acidic", "strongly_alkaline"):
-            reasons.append("Soil pH is outside the typical range.")
 
-    note = CROP_NOTES.get(crop_name.strip().lower())
-    if note:
-        guidance.append(note)
+    if not all(values[name] is not None for name in NUTRIENTS):
+        reasons.append("A complete soil nutrient analysis is not available.")
+
+    if not nutrient_status:
+        guidance.append(
+            "Obtain a laboratory soil analysis before making nutrient-management decisions."
+        )
 
     if growth_stage:
         guidance.append(
-            f"Growth stage: {growth_stage}. Confirm timing with local crop guidance."
+            f"Recorded crop stage: {growth_stage}. Fertilizer timing must "
+            "follow crop-specific local recommendations."
         )
 
-    if not status:
-        reasons.append(
-            "No nutrient measurements: a laboratory soil test is required."
-        )
+    guidance.append(
+        "For Punjab, use the Soil Fertility Research Institute's "
+        "soil-test-based, crop-specific recommendations. Application rates "
+        "must account for the field, crop, yield target and management."
+    )
 
     return {
-        "nutrient_status": status,
+        "nutrient_status": nutrient_status,
         "ph_status": ph_info,
         "guidance": guidance,
-        "needs_lab_test": bool(reasons),
-        "lab_test_reasons": reasons,
+        "needs_lab_test": True,
+        "lab_test_reasons": reasons or [
+            "Obtain or verify a laboratory report with its test methods and units "
+            "before interpreting nutrient measurements."
+        ],
         "ruleset_version": RULESET_VERSION,
         "disclaimer": (
-            "Qualitative guidance based on generic reference ranges, not a "
-            "prescription. Confirm requirements with a laboratory soil test "
-            "and local agricultural advisor."
+            "This feature records soil measurements and provides preliminary "
+            "screening context. It does not diagnose nutrient deficiency or "
+            "calculate fertilizer rates. Use a verified soil-test report and "
+            "current Punjab crop-specific recommendations."
         ),
     }

@@ -18,6 +18,7 @@ from app.models import (
     CropPrediction,
     DiseasePrediction,
     FertilizerRecommendation,
+    SoilRecord,
     Notification,
     User,
     YieldPrediction,
@@ -418,15 +419,62 @@ def fertilizer(
 ):
     _check_field(db, user, body.field_id)
 
+    values = {
+        "nitrogen": body.nitrogen,
+        "phosphorus": body.phosphorus,
+        "potassium": body.potassium,
+        "ph": body.ph,
+    }
+    soil_record = None
+
+    if body.field_id and any(value is None for value in values.values()):
+        soil_record = db.scalars(
+            select(SoilRecord)
+            .where(SoilRecord.field_id == body.field_id)
+            .order_by(SoilRecord.recorded_at.desc())
+            .limit(1)
+        ).first()
+
+        if soil_record:
+            for key in values:
+                if values[key] is None:
+                    values[key] = getattr(soil_record, key)
+
+    soil_context = {
+        "laboratory": soil_record.laboratory if soil_record else None,
+        "test_method": soil_record.test_method if soil_record else None,
+        "report_reference": soil_record.report_reference if soil_record else None,
+        "tested_on": (
+            soil_record.tested_on.isoformat()
+            if soil_record and soil_record.tested_on else None
+        ),
+        "recorded_at": (
+            soil_record.recorded_at.isoformat() if soil_record else None
+        ),
+        "measurement_sources": {
+            key: (
+                "manual" if getattr(body, key) is not None
+                else "saved_soil_record" if soil_record and getattr(soil_record, key) is not None
+                else "missing"
+            )
+            for key in values
+        },
+    }
+
     try:
         res = fert.recommend(
             body.crop_name,
-            body.nitrogen,
-            body.phosphorus,
-            body.potassium,
-            body.ph,
+            values["nitrogen"],
+            values["phosphorus"],
+            values["potassium"],
+            values["ph"],
             body.growth_stage,
         )
+        if soil_record:
+            res["guidance"].append(
+                "Latest saved soil record was used for fields left blank. "
+                "Manually entered values take priority."
+            )
     except ValueError as e:
         raise HTTPException(
             status_code=422,
@@ -438,7 +486,15 @@ def fertilizer(
             user_id=user.id,
             field_id=body.field_id,
             crop_name=body.crop_name.strip().lower(),
-            input_data=body.model_dump(exclude={"field_id"}),
+            input_data={
+                **body.model_dump(exclude={"field_id"}),
+                "resolved_soil_values": {
+                    k: float(v) if v is not None else None
+                    for k, v in values.items()
+                },
+                "soil_record_id": soil_record.id if soil_record else None,
+                "soil_context": soil_context,
+            },
             recommendation=res,
             ruleset_version=res["ruleset_version"],
         )
@@ -454,6 +510,7 @@ def fertilizer(
     return FertilizerOut(
         recommendation_id=row.id,
         crop_name=row.crop_name,
+        soil_context=soil_context,
         **res,
     )
 

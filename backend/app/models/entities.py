@@ -152,6 +152,10 @@ class SoilRecord(UUIDMixin, Base):
     ph: Mapped[float | None] = mapped_column(Numeric(4, 2))
     organic_matter: Mapped[float | None] = mapped_column(Numeric(6, 3))
     moisture: Mapped[float | None] = mapped_column(Numeric(6, 3))
+    laboratory: Mapped[str | None] = mapped_column(String(160))
+    test_method: Mapped[str | None] = mapped_column(String(120))
+    report_reference: Mapped[str | None] = mapped_column(String(100))
+    tested_on: Mapped[date | None] = mapped_column(Date)
     recorded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
 

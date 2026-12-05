@@ -134,6 +134,7 @@ class FertilizerOut(BaseModel):
     recommendation_id: str
     crop_name: str
     nutrient_status: dict[str, dict]
+    soil_context: dict
     ph_status: dict | None
     guidance: list[str]
     needs_lab_test: bool

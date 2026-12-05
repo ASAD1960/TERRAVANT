@@ -10,7 +10,7 @@ import { titleCase } from "../../utils/format";
 import { fertilizerSchema } from "../../utils/schemas";
 
 type Form = z.input<typeof fertilizerSchema>;
-const TONE: Record<string, string> = { low: "bg-amber/25 text-charcoal", adequate: "bg-soft text-forest", high: "bg-danger/15 text-danger" };
+const SOURCE_LABEL: Record<string, string> = { manual: "Manually entered", saved_soil_record: "Saved soil report", missing: "Not provided" };
 
 export default function Fertilizer() {
   const crops = useCrops();
@@ -21,7 +21,7 @@ export default function Fertilizer() {
   const err = (k: keyof Form) => errors[k]?.message as string | undefined;
   return (
     <>
-      <PageHeader title="Fertilizer guidance" subtitle="Reads your soil test and says which nutrients look low or high. It does not give application rates." />
+      <PageHeader title="Fertilizer guidance" subtitle="Evidence-aware soil measurements and crop-specific management context. No unsupported deficiency labels or fertilizer rates." />
       <form onSubmit={handleSubmit((v) => m.mutate(v))} aria-busy={m.isPending} className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" noValidate>
         <SelectField
           label="Field (optional)"
@@ -62,10 +62,26 @@ export default function Fertilizer() {
             {Object.keys(r.nutrient_status).length > 0 && (
               <dl className="grid grid-cols-3 gap-4">
                 {Object.entries(r.nutrient_status).map(([k, v]) => (
-                  <div key={k}><dt className="text-sm text-muted">{titleCase(k)}</dt><dd className="mt-1 text-2xl font-extrabold tabular-nums">{v.value}</dd><dd><span className={`mt-1 inline-block rounded px-2 py-0.5 text-xs font-bold ${TONE[v.status]}`}>{titleCase(v.status)}</span></dd></div>
+                  <div key={k}>
+                    <dt className="text-sm text-muted">{titleCase(k)}</dt>
+                    <dd className="mt-1 text-2xl font-extrabold tabular-nums">{v.value} <span className="text-xs font-normal text-muted">{v.unit}</span></dd>
+                    <dd className="mt-1 text-xs text-muted">Not interpreted ? laboratory calibration required</dd>
+                    <dd className="mt-1 text-xs text-muted">{SOURCE_LABEL[r.soil_context.measurement_sources[k]] ?? "Unknown source"}</dd>
+                  </div>
                 ))}
               </dl>
             )}
+            <section className="rounded-lg border border-forest/15 p-4">
+              <h2 className="font-bold">Soil report provenance</h2>
+              <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
+                <div><dt className="text-muted">Laboratory</dt><dd>{r.soil_context.laboratory || "Not specified"}</dd></div>
+                <div><dt className="text-muted">Test method</dt><dd>{r.soil_context.test_method || "Not specified"}</dd></div>
+                <div><dt className="text-muted">Report reference</dt><dd>{r.soil_context.report_reference || "Not specified"}</dd></div>
+                <div><dt className="text-muted">Test date</dt><dd>{r.soil_context.tested_on || "Not specified"}</dd></div>
+              </dl>
+              {!r.soil_context.laboratory && <p className="mt-3 text-xs text-muted">No laboratory provenance was supplied with this request. Verify the original report before relying on its measurements.</p>}
+            </section>
+            {r.ph_status && <p className="text-sm"><strong>Soil pH: {r.ph_status.value}</strong> ? {r.ph_status.note}</p>}
             <div><h2 className="font-bold">Guidance for {titleCase(r.crop_name)}</h2><ul className="mt-2 list-disc space-y-2 pl-5 text-sm">{r.guidance.map((g) => <li key={g}>{g}</li>)}</ul></div>
             <p className="border-t border-forest/15 pt-4 text-xs text-muted">{r.disclaimer} Rules v{r.ruleset_version}.</p>
           </section>

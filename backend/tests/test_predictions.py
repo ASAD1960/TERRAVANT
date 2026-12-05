@@ -1,4 +1,4 @@
-
+﻿
 import io
 
 import pytest
@@ -121,8 +121,8 @@ def test_fertilizer_has_no_dosage_and_flags_lab_test(client, farmer):
 
     d = r.json()
     assert r.status_code == 200
-    assert d["nutrient_status"]["nitrogen"]["status"] == "low"
-    assert d["nutrient_status"]["phosphorus"]["status"] == "low"
+    assert d["nutrient_status"]["nitrogen"]["status"] == "not_interpreted"
+    assert d["nutrient_status"]["phosphorus"]["status"] == "not_interpreted"
     assert d["needs_lab_test"] is True
     assert "kg" not in " ".join(d["guidance"]).lower()
     assert d["disclaimer"]
@@ -134,6 +134,123 @@ def test_fertilizer_has_no_dosage_and_flags_lab_test(client, farmer):
     ).json()
 
     assert empty["needs_lab_test"] and not empty["nutrient_status"]
+
+
+
+def _fertilizer_field(client, farmer):
+    farm = client.post(
+        "/api/v1/farms",
+        json={"farm_name": "Soil Test Farm"},
+        headers=farmer,
+    ).json()
+    field = client.post(
+        "/api/v1/fields",
+        json={"farm_id": farm["id"], "field_name": "Test Field"},
+        headers=farmer,
+    ).json()
+    return field["id"]
+
+
+def test_fertilizer_loads_saved_soil_and_provenance(client, farmer):
+    field_id = _fertilizer_field(client, farmer)
+
+    soil = client.post(
+        f"/api/v1/fields/{field_id}/soil",
+        json={
+            "nitrogen": 42,
+            "phosphorus": 18,
+            "potassium": 95,
+            "ph": 7.4,
+            "laboratory": "Sahiwal Soil Testing Laboratory",
+            "test_method": "AB-DTPA",
+            "report_reference": "SWTL-2026-101",
+            "tested_on": "2026-11-20",
+        },
+        headers=farmer,
+    )
+    assert soil.status_code == 201, soil.text
+
+    response = client.post(
+        "/api/v1/recommendations/fertilizer",
+        json={"field_id": field_id, "crop_name": "wheat"},
+        headers=farmer,
+    )
+    assert response.status_code == 200, response.text
+    data = response.json()
+
+    assert data["soil_context"]["laboratory"] == "Sahiwal Soil Testing Laboratory"
+    assert data["soil_context"]["test_method"] == "AB-DTPA"
+    assert data["soil_context"]["report_reference"] == "SWTL-2026-101"
+    assert data["soil_context"]["tested_on"] == "2026-11-20"
+    assert data["soil_context"]["measurement_sources"] == {
+        "nitrogen": "saved_soil_record",
+        "phosphorus": "saved_soil_record",
+        "potassium": "saved_soil_record",
+        "ph": "saved_soil_record",
+    }
+
+
+def test_fertilizer_manual_values_override_saved_soil(client, farmer):
+    field_id = _fertilizer_field(client, farmer)
+
+    client.post(
+        f"/api/v1/fields/{field_id}/soil",
+        json={
+            "nitrogen": 42,
+            "phosphorus": 18,
+            "potassium": 95,
+            "ph": 7.4,
+            "laboratory": "Test Laboratory",
+        },
+        headers=farmer,
+    )
+
+    response = client.post(
+        "/api/v1/recommendations/fertilizer",
+        json={
+            "field_id": field_id,
+            "crop_name": "wheat",
+            "nitrogen": 77,
+        },
+        headers=farmer,
+    )
+    assert response.status_code == 200, response.text
+    data = response.json()
+
+    assert data["soil_context"]["measurement_sources"] == {
+        "nitrogen": "manual",
+        "phosphorus": "saved_soil_record",
+        "potassium": "saved_soil_record",
+        "ph": "saved_soil_record",
+    }
+
+    history = client.get(
+        "/api/v1/recommendations/fertilizer",
+        headers=farmer,
+    )
+    saved = next(
+        item for item in history.json()
+        if item["id"] == data["recommendation_id"]
+    )
+    assert saved["recommendation"]["nutrient_status"]["nitrogen"]["value"] == 77
+
+
+def test_fertilizer_without_saved_soil_marks_missing_sources(client, farmer):
+    field_id = _fertilizer_field(client, farmer)
+
+    response = client.post(
+        "/api/v1/recommendations/fertilizer",
+        json={"field_id": field_id, "crop_name": "wheat"},
+        headers=farmer,
+    )
+    assert response.status_code == 200, response.text
+
+    assert response.json()["soil_context"]["measurement_sources"] == {
+        "nitrogen": "missing",
+        "phosphorus": "missing",
+        "potassium": "missing",
+        "ph": "missing",
+    }
 
 
 def _img(fmt="PNG", size=(128, 128)):
@@ -280,3 +397,4 @@ def test_fertilizer_accepts_standard_growth_stages(stage):
 def test_fertilizer_rejects_unknown_growth_stage():
     with pytest.raises(ValueError, match="growth stage"):
         recommend("wheat", growth_stage="germination")
+

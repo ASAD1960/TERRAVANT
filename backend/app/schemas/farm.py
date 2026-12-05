@@ -84,6 +84,10 @@ class SoilIn(BaseModel):
     ph: float | None = Field(default=None, ge=3, le=11)
     organic_matter: float | None = Field(default=None, ge=0, le=100)
     moisture: float | None = Field(default=None, ge=0, le=100)
+    laboratory: str | None = Field(default=None, max_length=160)
+    test_method: str | None = Field(default=None, max_length=120)
+    report_reference: str | None = Field(default=None, max_length=100)
+    tested_on: date | None = None
 
 
 class SoilOut(SoilIn, ORM):

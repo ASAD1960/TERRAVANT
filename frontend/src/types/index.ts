@@ -20,9 +20,28 @@ export interface YieldResult {
   yield_unit: string; interval_note: string; model_version: string; data_source: string; limitations: string[];
 }
 export interface FertilizerResult {
-  recommendation_id: string; crop_name: string; nutrient_status: Record<string, { value: number; status: string; reference_range: [number, number] }>;
-  ph_status: { value: number; status: string; note: string } | null; guidance: string[]; needs_lab_test: boolean; lab_test_reasons: string[];
-  ruleset_version: string; disclaimer: string;
+  recommendation_id: string;
+  crop_name: string;
+  nutrient_status: Record<string, {
+    value: number;
+    status: string;
+    reference_range: [number, number] | null;
+    unit: string;
+  }>;
+  soil_context: {
+    laboratory: string | null;
+    test_method: string | null;
+    report_reference: string | null;
+    tested_on: string | null;
+    recorded_at: string | null;
+    measurement_sources: Record<string, "manual" | "saved_soil_record" | "missing">;
+  };
+  ph_status: { value: number; status: string; note: string } | null;
+  guidance: string[];
+  needs_lab_test: boolean;
+  lab_test_reasons: string[];
+  ruleset_version: string;
+  disclaimer: string;
 }
 export interface Dashboard {
   total_farms: number; total_area: number; area_unit: string; total_fields: number; prediction_counts: { crop: number; disease: number; yield: number };
