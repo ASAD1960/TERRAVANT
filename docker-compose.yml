@@ -15,7 +15,7 @@ services:
     build:
       context: .
       dockerfile: backend/Dockerfile
-      args: { WITH_DL: "false" }   # set "true" to include PyTorch for disease detection
+      args: { WITH_DL: "true" }   # set "true" to include PyTorch for disease detection
     env_file: .env
     environment:
       DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-terravant}:${POSTGRES_PASSWORD:-terravant}@db:5432/${POSTGRES_DB:-terravant}

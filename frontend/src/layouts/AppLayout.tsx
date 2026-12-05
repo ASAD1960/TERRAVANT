@@ -2,7 +2,7 @@ import { useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
-  LayoutDashboard, Tractor, CloudSun, Sprout, ScanLine,
+  LayoutDashboard, Tractor, CloudSun, Sprout, Bug,
   ChartNoAxesCombined, FlaskConical, Bell, Settings, LogOut,
 } from "lucide-react";
 import { Logo } from "../components/common/Brand";
@@ -10,26 +10,33 @@ import { useAuth } from "../hooks/useAuth";
 import { api } from "../services/api";
 import type { Dashboard } from "../types";
 
-const navigation = [
+type NavigationItem = {
+  to: string;
+  label: string;
+  icon: typeof LayoutDashboard;
+  end?: boolean;
+  roles?: ("admin" | "operator")[];
+};
+const navigation: { title: string; items: NavigationItem[] }[] = [
   {
-    title: "YOUR LAND",
+    title: "Monitor",
     items: [
-      { to: "/app", label: "Overview", icon: LayoutDashboard },
+      { to: "/app", label: "Overview", icon: LayoutDashboard, end: true },
       { to: "/app/farms", label: "Farms & fields", icon: Tractor },
       { to: "/app/weather", label: "Weather", icon: CloudSun },
     ],
   },
   {
-    title: "INTELLIGENCE",
+    title: "Advisory",
     items: [
       { to: "/app/crops", label: "Crop recommendation", icon: Sprout },
-      { to: "/app/disease", label: "Disease detection", icon: ScanLine },
+      { to: "/app/disease", label: "Disease detection", icon: Bug },
       { to: "/app/yield", label: "Yield prediction", icon: ChartNoAxesCombined },
       { to: "/app/fertilizer", label: "Fertilizer guidance", icon: FlaskConical },
     ],
   },
   {
-    title: "MANAGEMENT",
+    title: "Account",
     items: [
       { to: "/app/notifications", label: "Notifications", icon: Bell },
       { to: "/app/admin", label: "Administration", icon: Settings, roles: ["admin", "operator"] },
@@ -61,16 +68,6 @@ export default function AppLayout() {
     <div className="tv-sidebar-nav">
       <div className="tv-sidebar-brand">
         <Logo light />
-        <span className="tv-sidebar-edition">FIELD INTELLIGENCE</span>
-      </div>
-
-      <div className="tv-sidebar-workspace">
-        <span className="tv-workspace-mark">T</span>
-        <span className="tv-workspace-copy">
-          <strong>My workspace</strong>
-          <small>Agricultural operations</small>
-        </span>
-        <span className="tv-workspace-status">Active</span>
       </div>
 
       <nav aria-label="Main navigation" className="tv-navigation-groups">
@@ -91,16 +88,17 @@ export default function AppLayout() {
                     <li key={item.to}>
                       <NavLink
                         to={item.to}
-                        end={item.to === "/app"}
+                        end={item.end ?? item.to === "/app"}
                         onClick={() => setMobileOpen(false)}
+                        aria-current={location.pathname === item.to || (item.to !== "/app" && location.pathname.startsWith(item.to)) ? "page" : undefined}
                         className={({ isActive }) =>
                           `tv-navigation-link ${isActive ? "is-active" : ""}`
                         }
                       >
                         <Icon
                           className="tv-navigation-icon"
-                          size={18}
-                          strokeWidth={1.8}
+                          size={20}
+                          strokeWidth={1.75}
                           aria-hidden="true"
                         />
                         <span className="tv-navigation-text">{item.label}</span>
@@ -141,7 +139,7 @@ export default function AppLayout() {
           }}
           type="button"
         >
-          <LogOut size={17} strokeWidth={1.8} aria-hidden="true" />
+          <LogOut size={17} strokeWidth={1.75} aria-hidden="true" />
           Sign out
         </button>
       </div>
@@ -195,4 +193,3 @@ export default function AppLayout() {
     </div>
   );
 }
-

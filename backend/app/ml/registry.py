@@ -19,6 +19,7 @@ MODEL_NAMES = (
     "crop_recommendation",
     "yield_prediction",
     "disease_detection",
+    "cotton_sar_disease",
 )
 
 
@@ -143,6 +144,14 @@ class _Registry:
             ),
             "disease_detection": all(
                 (root / "disease_detection" / filename).is_file()
+                for filename in (
+                    "metadata.json",
+                    "model.pt",
+                    "classes.json",
+                )
+            ),
+            "cotton_sar_disease": all(
+                (root / "cotton_sar_disease" / filename).is_file()
                 for filename in (
                     "metadata.json",
                     "model.pt",

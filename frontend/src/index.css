@@ -3247,7 +3247,7 @@
   background-size: cover;
   background-repeat: no-repeat;
   background-attachment: fixed;
-}/* TERRAVANT — Readable dashboard surfaces */
+}/* TERRAVANT   Readable dashboard surfaces */
 .tv-app-shell .tv-dashboard-metric,
 .tv-app-shell .tv-dashboard-panel,
 .tv-app-shell .tv-dashboard-onboarding {
@@ -3259,7 +3259,7 @@
   backdrop-filter: blur(12px) saturate(120%);
   -webkit-backdrop-filter: blur(12px) saturate(120%);
 }
-/* TERRAVANT — Unified authenticated topbar */
+/* TERRAVANT   Unified authenticated topbar */
 .tv-app-shell .tv-topbar {
   background: rgba(250, 253, 250, 0.96);
   border-bottom: 1px solid rgba(185, 228, 208, 0.42);
@@ -3267,7 +3267,7 @@
   backdrop-filter: blur(14px) saturate(115%);
   -webkit-backdrop-filter: blur(14px) saturate(115%);
 }
-/* TERRAVANT — Dashboard typography contrast */
+/* TERRAVANT   Dashboard typography contrast */
 .tv-app-shell .tv-dashboard-metric-top {
   color: #52665a;
   font-size: 12px;
@@ -3289,7 +3289,7 @@
   color: #52665a;
   font-size: 14px;
 }
-/* TERRAVANT — Authenticated form field clarity */
+/* TERRAVANT   Authenticated form field clarity */
 .tv-app-shell .input,
 .tv-app-shell select.input,
 .tv-app-shell textarea.input {
@@ -3316,4 +3316,801 @@
   color: #586b5f;
   font-size: 12px;
   line-height: 1.5;
+}
+
+/* =========================================================
+   TERRAVANT â€” AGRICULTURAL WORKSPACE REDESIGN
+   Forest / Field / Editorial visual identity
+   ========================================================= */
+
+.tv-app-shell {
+  --tv-forest: #173b2b;
+  --tv-forest-deep: #102c20;
+  --tv-leaf: #477b50;
+  --tv-leaf-light: #e8f0e5;
+  --tv-canvas: #f3f5ed;
+  --tv-paper: #ffffff;
+  --tv-ink: #24372b;
+  --tv-muted: #718074;
+  --tv-line: #dfe6da;
+  background: var(--tv-canvas);
+  color: var(--tv-ink);
+}
+
+/* Main sidebar */
+
+.tv-app-shell .tv-sidebar {
+  background: var(--tv-forest-deep);
+  border-right: 1px solid rgba(255,255,255,.07);
+  box-shadow: 4px 0 24px rgba(16,44,32,.08);
+}
+
+.tv-app-shell .tv-sidebar-nav {
+  background: transparent;
+  padding: 25px 17px 18px;
+}
+
+.tv-app-shell .tv-sidebar-brand {
+  padding: 4px 8px 25px;
+  border-bottom: 1px solid rgba(255,255,255,.12);
+}
+
+.tv-app-shell .tv-sidebar-edition,
+.tv-app-shell .tv-navigation-label {
+  color: #a6bba8;
+  letter-spacing: .15em;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.tv-app-shell .tv-sidebar-workspace {
+  margin: 20px 0 25px;
+  padding: 13px;
+  background: rgba(255,255,255,.07);
+  border: 1px solid rgba(255,255,255,.10);
+  border-radius: 9px;
+}
+
+.tv-app-shell .tv-workspace-mark {
+  background: #dce9d6;
+  color: var(--tv-forest);
+  border-radius: 7px;
+}
+
+.tv-app-shell .tv-sidebar-workspace strong {
+  color: #f5f8f3;
+}
+
+.tv-app-shell .tv-sidebar-workspace small {
+  color: #b3c4b5;
+}
+
+.tv-app-shell .tv-workspace-status {
+  color: #a8d8a7;
+}
+
+.tv-app-shell .tv-workspace-status::before {
+  background: #8dc98c;
+  box-shadow: none;
+}
+
+.tv-app-shell .tv-navigation-group {
+  margin-bottom: 24px;
+}
+
+.tv-app-shell .tv-navigation-label {
+  padding-left: 11px;
+  margin-bottom: 9px;
+}
+
+.tv-app-shell .tv-navigation-link {
+  min-height: 43px;
+  margin: 3px 0;
+  padding: 0 11px;
+  color: #c3d0c3;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  transition: background .18s ease, color .18s ease;
+}
+
+.tv-app-shell .tv-navigation-link:hover:not(.is-active) {
+  color: #fff;
+  background: rgba(255,255,255,.08);
+}
+
+.tv-app-shell .tv-navigation-link.is-active {
+  color: #fff;
+  background: #315d40;
+  border-color: rgba(185,220,176,.18);
+  box-shadow: inset 3px 0 #b7d39e;
+}
+
+.tv-app-shell .tv-navigation-link.is-active::before {
+  display: none;
+}
+
+.tv-app-shell .tv-navigation-icon {
+  color: #a9bca9;
+}
+
+.tv-app-shell .tv-navigation-link.is-active .tv-navigation-icon {
+  color: #e2f0d5;
+}
+
+.tv-app-shell .tv-navigation-text {
+  font-size: 12px;
+  font-weight: 550;
+}
+
+.tv-app-shell .tv-sidebar-bottom {
+  border-top: 1px solid rgba(255,255,255,.12);
+  padding-top: 16px;
+}
+
+.tv-app-shell .tv-user-avatar {
+  background: #dce9d6;
+  color: #173b2b;
+}
+
+.tv-app-shell .tv-user-details strong {
+  color: #f4f7f2;
+}
+
+.tv-app-shell .tv-user-details span {
+  color: #aebfaf;
+}
+
+.tv-app-shell .tv-signout {
+  color: #c6d2c6;
+  border-radius: 7px;
+}
+
+.tv-app-shell .tv-signout:hover {
+  color: #fff;
+  background: rgba(255,255,255,.08);
+}
+
+/* Workspace header */
+
+.tv-app-shell .tv-topbar {
+  background: #fbfcf8;
+  border-bottom: 1px solid var(--tv-line);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  min-height: 68px;
+}
+
+.tv-app-shell .tv-topbar-overline {
+  color: #7b8b78;
+  letter-spacing: .14em;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.tv-app-shell .tv-topbar p {
+  color: var(--tv-ink);
+  font-weight: 650;
+  font-size: 14px;
+}
+
+.tv-app-shell .tv-topbar-avatar {
+  background: #e4ecdf;
+  color: var(--tv-forest);
+  border: 1px solid #d5e1d0;
+}
+
+/* Main canvas */
+
+.tv-app-shell .tv-page-content {
+  background-color: var(--tv-canvas);
+  background-image: none;
+  background-attachment: scroll;
+}
+
+/* Dashboard heading */
+
+.tv-app-shell .tv-dashboard {
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+.tv-app-shell .tv-dashboard-eyebrow {
+  color: #75856e;
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: .16em;
+}
+
+.tv-app-shell .tv-dashboard-header h1 {
+  color: #1d3828;
+  font-size: clamp(29px, 3vw, 39px);
+  font-weight: 650;
+  letter-spacing: -.055em;
+}
+
+.tv-app-shell .tv-dashboard-header h1 span {
+  color: #64834d;
+}
+
+.tv-app-shell .tv-dashboard-description {
+  color: #6e7d70;
+  font-size: 13px;
+}
+
+/* Export button */
+
+.tv-app-shell .tv-dashboard-export {
+  background: var(--tv-forest);
+  color: #fff;
+  border: 1px solid var(--tv-forest);
+  border-radius: 6px;
+  box-shadow: none;
+}
+
+.tv-app-shell .tv-dashboard-export:hover:not(:disabled) {
+  background: #28583b;
+}
+
+/* Metric panels */
+
+.tv-app-shell .tv-dashboard-metric {
+  background: var(--tv-paper);
+  border: 1px solid var(--tv-line);
+  border-radius: 8px;
+  box-shadow: 0 2px 7px rgba(30,55,35,.025);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  padding: 21px;
+}
+
+.tv-app-shell .tv-dashboard-metric::before {
+  height: 3px;
+  background: #6c9259;
+  opacity: 1;
+}
+
+.tv-app-shell .tv-dashboard-metric:hover {
+  transform: translateY(-2px);
+  border-color: #bdcfb6;
+  box-shadow: 0 8px 20px rgba(30,55,35,.06);
+}
+
+.tv-app-shell .tv-dashboard-metric-top {
+  color: #718071;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.tv-app-shell .tv-dashboard-metric-top span:last-child {
+  color: #a1ad9d;
+  font-size: 10px;
+}
+
+.tv-app-shell .tv-dashboard-metric-value {
+  color: #25432f;
+  font-size: clamp(26px, 2.5vw, 34px);
+  font-weight: 650;
+  letter-spacing: -.055em;
+}
+
+.tv-app-shell .tv-dashboard-metric > p {
+  color: #829083;
+  font-size: 11px;
+}
+
+/* Dashboard panels */
+
+.tv-app-shell .tv-dashboard-panel {
+  background: #fff;
+  border: 1px solid var(--tv-line);
+  border-radius: 8px;
+  box-shadow: 0 2px 7px rgba(30,55,35,.025);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  padding: 23px;
+}
+
+.tv-app-shell .tv-dashboard-panel-heading {
+  border-bottom: 1px solid #edf0e9;
+  padding-bottom: 16px;
+}
+
+.tv-app-shell .tv-dashboard-panel-heading h2 {
+  color: #284332;
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -.025em;
+}
+
+.tv-app-shell .tv-dashboard-panel-index {
+  color: #91a08e;
+  font-size: 10px;
+  letter-spacing: .08em;
+}
+
+/* Activity list */
+
+.tv-app-shell .tv-dashboard-activity li {
+  border-bottom: 1px solid #edf0e9;
+}
+
+.tv-app-shell .tv-dashboard-activity-index {
+  background: #eef3e9;
+  color: #57734c;
+  border-radius: 5px;
+}
+
+.tv-app-shell .tv-dashboard-activity-type {
+  color: #6c845b;
+  font-size: 10px;
+  letter-spacing: .08em;
+}
+
+.tv-app-shell .tv-dashboard-activity-content p {
+  color: #344a39;
+  font-size: 12px;
+}
+
+.tv-app-shell .tv-dashboard-activity time {
+  color: #879486;
+}
+
+/* Onboarding feature */
+
+.tv-app-shell .tv-dashboard-onboarding {
+  background: #e8eee1;
+  border: 1px solid #d5e1cc;
+  border-radius: 9px;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.tv-app-shell .tv-dashboard-onboarding h2 {
+  color: #25412d;
+  font-size: 24px;
+}
+
+.tv-app-shell .tv-dashboard-text-link {
+  color: #416c43;
+  font-weight: 700;
+}
+
+.tv-app-shell .tv-dashboard-text-link:hover {
+  color: #25412d;
+}
+
+/* Chart and empty states */
+
+.tv-app-shell .tv-dashboard-chart-footer {
+  border-top: 1px solid #edf0e9;
+  color: #718071;
+}
+
+.tv-app-shell .tv-dashboard-chart-footer strong {
+  color: #31583b;
+}
+
+.tv-app-shell .tv-dashboard-empty h3 {
+  color: #314a37;
+}
+
+.tv-app-shell .tv-dashboard-empty p {
+  color: #778579;
+}
+
+/* Footer */
+
+.tv-app-shell .tv-app-footer,
+.tv-app-shell .tv-dashboard-note {
+  color: #8a9888;
+  border-color: #dfe6da;
+  font-size: 9px;
+  letter-spacing: .09em;
+}
+
+/* Mobile navigation */
+
+.tv-app-shell .tv-mobile-header {
+  background: var(--tv-forest-deep);
+}
+
+.tv-app-shell .tv-mobile-navigation {
+  background: var(--tv-forest-deep);
+}
+
+@media (max-width: 1023px) {
+  .tv-app-shell .tv-topbar {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+}
+
+@media (max-width: 650px) {
+  .tv-app-shell .tv-dashboard-panel {
+    padding: 17px;
+  }
+
+  .tv-app-shell .tv-dashboard-metric {
+    padding: 16px;
+  }
+
+  .tv-app-shell .tv-dashboard-header h1 {
+    font-size: 29px;
+  }
+}
+
+/* TERRAVANT — Minimal Sidebar Refinement */
+
+.tv-app-shell .tv-sidebar-nav {
+  padding: 22px 14px 14px;
+}
+
+.tv-app-shell .tv-sidebar-brand {
+  padding: 3px 9px 18px;
+}
+
+.tv-app-shell .tv-sidebar-workspace {
+  margin: 15px 0 21px;
+  padding: 10px;
+  border-radius: 8px;
+  background: rgba(255,255,255,.045);
+  border-color: rgba(255,255,255,.07);
+}
+
+.tv-app-shell .tv-workspace-mark {
+  width: 32px;
+  height: 32px;
+  border-radius: 7px;
+  font-size: 13px;
+}
+
+.tv-app-shell .tv-sidebar-workspace strong {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.tv-app-shell .tv-sidebar-workspace small {
+  font-size: 10px;
+}
+
+.tv-app-shell .tv-workspace-status {
+  font-size: 9px;
+}
+
+.tv-app-shell .tv-navigation-group {
+  margin-bottom: 19px;
+}
+
+.tv-app-shell .tv-navigation-label {
+  padding-left: 10px;
+  margin-bottom: 6px;
+  font-size: 9px;
+  letter-spacing: .12em;
+}
+
+.tv-app-shell .tv-navigation-link {
+  min-height: 39px;
+  margin: 2px 0;
+  padding: 0 10px;
+  gap: 10px;
+  border-radius: 7px;
+}
+
+.tv-app-shell .tv-navigation-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.tv-app-shell .tv-navigation-text {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: -.01em;
+}
+
+.tv-app-shell .tv-sidebar-bottom {
+  padding-top: 12px;
+}
+
+.tv-app-shell .tv-user-avatar {
+  width: 32px;
+  height: 32px;
+  font-size: 12px;
+}
+
+.tv-app-shell .tv-user-details strong {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.tv-app-shell .tv-user-details span {
+  font-size: 9px;
+}
+
+.tv-app-shell .tv-signout {
+  min-height: 36px;
+  font-size: 11px;
+  border-radius: 7px;
+}
+
+
+/* TERRAVANT — Sidebar spacing and alignment */
+.tv-app-shell .tv-sidebar-nav {
+  padding: 22px 14px 14px;
+}
+
+.tv-app-shell .tv-sidebar-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 3px 9px 17px;
+  margin-bottom: 22px;
+}
+
+.tv-app-shell .tv-navigation-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+}
+
+.tv-app-shell .tv-navigation-group {
+  margin: 0;
+}
+
+.tv-app-shell .tv-navigation-label {
+  margin: 0 0 7px;
+  padding: 0 10px;
+  line-height: 1.4;
+}
+
+.tv-app-shell .tv-navigation-group ul {
+  gap: 3px;
+}
+
+.tv-app-shell .tv-navigation-link {
+  min-height: 39px;
+  margin: 0;
+  padding: 0 10px;
+  gap: 10px;
+}
+
+.tv-app-shell .tv-sidebar-bottom {
+  padding-top: 12px;
+}
+
+.tv-app-shell .tv-sidebar-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 3px 2px 11px;
+}
+
+.tv-app-shell .tv-user-details {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.tv-app-shell .tv-user-details strong,
+.tv-app-shell .tv-user-details span {
+  margin: 0;
+  line-height: 1.4;
+}
+
+.tv-app-shell .tv-signout {
+  min-height: 36px;
+  margin: 0;
+  gap: 9px;
+}
+
+
+/* TERRAVANT — Desktop workspace layout correction */
+@media (min-width: 1024px) {
+  .tv-app-shell {
+    min-height: 100vh;
+    overflow: hidden;
+  }
+
+  .tv-app-shell .tv-sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: 260px;
+    height: 100vh;
+    overflow-x: hidden;
+    overflow-y: auto;
+    flex-shrink: 0;
+  }
+
+  .tv-app-shell .tv-sidebar-nav {
+    min-height: 100%;
+    box-sizing: border-box;
+  }
+
+  .tv-app-shell .tv-app-main {
+    width: calc(100% - 260px);
+    min-width: 0;
+    height: 100vh;
+    margin-left: 260px;
+    overflow: hidden;
+  }
+
+  .tv-app-shell .tv-page-content {
+    height: calc(100vh - 76px);
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .tv-app-shell .tv-navigation-link {
+    margin-right: 10px;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+
+  .tv-app-shell .tv-navigation-link.is-active {
+    background: #2e7d52;
+    border-color: transparent;
+    box-shadow: none;
+  }
+
+  .tv-app-shell .tv-navigation-link::before,
+  .tv-app-shell .tv-navigation-link::after {
+    display: none !important;
+    content: none !important;
+  }
+
+  .tv-app-shell .tv-navigation-icon {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+
+  .tv-app-shell .tv-navigation-link {
+    align-items: center;
+    gap: 12px;
+  }
+
+  .tv-app-shell .tv-signout {
+    margin-top: 12px;
+  }
+
+  .tv-app-shell .tv-signout:hover {
+    color: #ffc4bd;
+    background: rgba(190, 55, 45, .15);
+  }
+}
+
+/* TERRAVANT — Final Sidebar Refinement */
+@media (min-width: 1024px) {
+  .tv-app-shell .tv-sidebar {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    min-height: 100dvh;
+    overflow: hidden;
+  }
+
+  .tv-app-shell .tv-sidebar-nav {
+    height: 100%;
+    min-height: 0;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .tv-app-shell .tv-sidebar-brand {
+    gap: 0;
+    padding-bottom: 18px;
+  }
+
+  .tv-app-shell .tv-sidebar-edition {
+    display: none;
+  }
+
+  .tv-app-shell .tv-navigation-groups {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    gap: 15px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(185, 228, 208, .45) transparent;
+  }
+
+  .tv-app-shell .tv-navigation-groups::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .tv-app-shell .tv-navigation-groups::-webkit-scrollbar-thumb {
+    background: rgba(185, 228, 208, .45);
+    border-radius: 10px;
+  }
+
+  .tv-app-shell .tv-navigation-groups::-webkit-scrollbar-button {
+    display: none;
+  }
+
+  .tv-app-shell .tv-navigation-label {
+    color: #A9C4B3;
+    font-size: 12px;
+    letter-spacing: .03em;
+    text-transform: none;
+    font-weight: 600;
+  }
+
+  .tv-app-shell .tv-navigation-link {
+    min-height: 42px;
+    height: 42px;
+    box-sizing: border-box;
+  }
+
+  .tv-app-shell .tv-navigation-link:focus-visible {
+    outline: 2px solid #B9E4D0;
+    outline-offset: 2px;
+  }
+
+  .tv-app-shell .tv-navigation-icon {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+
+  .tv-app-shell .tv-sidebar-bottom {
+    flex: 0 0 auto;
+    margin-top: 0;
+    padding-top: 12px;
+    background: transparent;
+    border-top: 1px solid rgba(255,255,255,.16);
+  }
+
+  .tv-app-shell .tv-user-details {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .tv-app-shell .tv-user-details span {
+    color: #A9C4B3;
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tv-app-shell .tv-signout {
+    margin-top: 8px;
+  }
+
+  .tv-app-shell .tv-signout:hover {
+    color: #ffc4bd;
+    background: rgba(190, 55, 45, .15);
+  }
+}
+
+/* TERRAVANT — desktop sidebar and content alignment */
+@media (min-width: 1024px) {
+  .tv-app-shell {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+  }
+
+  .tv-app-shell > .tv-sidebar {
+    position: sticky;
+    top: 0;
+    flex: 0 0 260px;
+    width: 260px;
+    height: 100vh;
+    min-height: 100vh;
+  }
+
+  .tv-app-shell > .tv-app-main {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    margin-left: 0;
+  }
 }

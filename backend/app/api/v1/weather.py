@@ -9,8 +9,8 @@ from app.integrations import weather as wx
 from app.models import User
 
 router = APIRouter(prefix="/weather", tags=["weather"])
-# Default: Lahore, Punjab
-DEFAULT = (31.5204, 74.3587)
+# Default: Sahiwal, Punjab
+DEFAULT = (30.1575, 72.6970)
 
 
 def _coords(db: Session, user: User, field_id: str | None, lat: float | None, lon: float | None):

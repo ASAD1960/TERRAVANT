@@ -252,9 +252,6 @@ def predict_disease(img: Image.Image) -> dict:
             "not a confirmed diagnosis."
         ),
         "limitations": [
-            "Trained on a limited set of crops and diseases; "
-            "unsupported plants/diseases may be misclassified.",
-            "Field photos can differ strongly from training images; "
-            "confirm with an agricultural advisor.",
+            "Model trained on 38 PlantVillage classes.", "Field performance should be evaluated under local growing conditions.",
         ],
     }

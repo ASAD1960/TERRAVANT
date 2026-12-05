@@ -14,8 +14,8 @@ export default function Weather() {
   const { data, isLoading, error } = useQuery({ queryKey: ["weather", fieldId], queryFn: () => api<WeatherForecast>(`/weather/forecast${qs}`), retry: false });
   return (
     <>
-      <PageHeader title="Weather" subtitle={fieldId ? "Forecast for the selected field." : "Forecast for central Punjab (Lahore). Choose a field with coordinates for local weather."} />
-      <div className="mb-8 max-w-xs"><SelectField label="Location" value={fieldId} onChange={(e) => setFieldId(e.target.value)} options={[{ value: "", label: "Central Punjab (default)" }, ...(fields.data ?? []).filter((f) => f.latitude != null && f.longitude != null).map((f) => ({ value: f.id, label: f.field_name }))]} /></div>
+      <PageHeader title="Weather" subtitle={fieldId ? "Forecast for the selected field." : "Forecast for Sahiwal, Punjab. Select a field with coordinates for more precise local weather."} />
+      <div className="mb-8 max-w-xs"><SelectField label="Location" value={fieldId} onChange={(e) => setFieldId(e.target.value)} options={[{ value: "", label: "Sahiwal, Punjab (default)" }, ...(fields.data ?? []).filter((f) => f.latitude != null && f.longitude != null).map((f) => ({ value: f.id, label: f.field_name }))]} /></div>
       {isLoading ? <Spinner /> : error ? <Banner kind="warn">{(error as Error).message} The rest of TERRAVANT keeps working.</Banner> : data && (
         <>
           {data.stale && <div className="mb-4"><Banner kind="warn">Showing saved data — the weather service could not be reached.</Banner></div>}

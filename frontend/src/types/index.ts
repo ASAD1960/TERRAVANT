@@ -12,7 +12,7 @@ export interface CropResult {
   model_version: string; data_source: string; limitations: string[];
 }
 export interface DiseaseResult {
-  prediction_id: string; predicted_class: string; confidence: number; is_uncertain: boolean; alternatives: Alternative[];
+  prediction_id: string; predicted_class: string; confidence: number; is_uncertain: boolean; alternatives: Alternative[]; category?: string; top_label?: string;
   model_version: string; data_source: string; message: string; limitations: string[];
 }
 export interface YieldResult {

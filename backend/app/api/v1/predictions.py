@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from app.api.deps import get_current_user, get_owned_field, is_admin
 from app.core.config import get_settings
 from app.database import get_db
+from app.ml import cotton_disease as cotton_disease_ml
 from app.ml import disease as disease_ml
 from app.ml import fertilizer as fert
 from app.ml import registry as ml
@@ -22,6 +23,7 @@ from app.models import (
     YieldPrediction,
 )
 from app.schemas.prediction import (
+    CottonDiseaseOut,
     CropPredictIn,
     CropPredictionRow,
     CropPredictOut,
@@ -210,6 +212,70 @@ async def disease_predict(
             },
         )
 
+    except Exception:
+        db.rollback()
+        path.unlink(missing_ok=True)
+        raise
+
+
+
+
+# ---------- cotton disease detection ----------
+
+@router.post("/predictions/cotton-disease", response_model=CottonDiseaseOut)
+async def cotton_disease_predict(
+    file: UploadFile = File(...),
+    field_id: str | None = Form(None),
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    settings = get_settings()
+    _check_field(db, user, field_id)
+
+    raw = await file.read(settings.MAX_UPLOAD_MB * 1024 * 1024 + 1)
+    if len(raw) > settings.MAX_UPLOAD_MB * 1024 * 1024:
+        raise HTTPException(413, f"Image exceeds {settings.MAX_UPLOAD_MB} MB")
+
+    try:
+        img = disease_ml.validate_image(raw)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+    try:
+        res = cotton_disease_ml.predict_cotton_disease(img)
+    except ml.ModelUnavailable as exc:
+        raise _unavailable(exc) from exc
+
+    settings.UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+    path = Path(settings.UPLOAD_DIR) / f"{uuid.uuid4().hex}.jpg"
+    img.save(path, "JPEG", quality=90)
+
+    try:
+        mv = version_row(db, "cotton_sar_disease", res["model_version"])
+        row = DiseasePrediction(
+            user_id=user.id,
+            field_id=field_id,
+            image_path=str(path),
+            predicted_class=res["predicted_class"],
+            confidence=res["confidence"],
+            is_uncertain=res["is_uncertain"],
+            alternatives=res["alternatives"],
+            model_version_id=mv.id,
+        )
+        db.add(row)
+        db.commit()
+
+        return CottonDiseaseOut(
+            prediction_id=row.id,
+            **{
+                key: res[key]
+                for key in (
+                    "predicted_class", "top_label", "category", "confidence",
+                    "is_uncertain", "alternatives", "model_version",
+                    "data_source", "message", "limitations",
+                )
+            },
+        )
     except Exception:
         db.rollback()
         path.unlink(missing_ok=True)

@@ -15,6 +15,7 @@ NAMES = (
     "crop_recommendation",
     "yield_prediction",
     "disease_detection",
+    "cotton_sar_disease",
 )
 
 
@@ -23,7 +24,7 @@ def _artifacts_exist(name: str) -> bool:
 
     required = (
         ("metadata.json", "model.pt", "classes.json")
-        if name == "disease_detection"
+        if name in ("disease_detection", "cotton_sar_disease")
         else ("metadata.json", "model.joblib")
     )
 
@@ -62,7 +63,11 @@ def sync_model_versions(db: Session) -> None:
                 model_type=meta.get("model_type", "unknown"),
                 artifact_location=str(get_settings().ML_ARTIFACT_DIR / name),
                 metrics=meta.get("metrics"),
-                data_source=meta.get("data_source"),
+                data_source=(
+                    meta.get("data_source", {}).get("name", "unknown")
+                    if isinstance(meta.get("data_source"), dict)
+                    else str(meta.get("data_source", "unknown"))
+                )[:64],
                 deployment_status="active",
             )
         )

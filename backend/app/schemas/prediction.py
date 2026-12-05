@@ -60,6 +60,20 @@ class DiseaseOut(BaseModel):
     limitations: list[str]
 
 
+class CottonDiseaseOut(BaseModel):
+    prediction_id: str
+    predicted_class: str
+    top_label: str
+    category: str
+    confidence: float
+    is_uncertain: bool
+    alternatives: list[Alternative]
+    model_version: str
+    data_source: str
+    message: str
+    limitations: list[str]
+
+
 class DiseasePredictionRow(ORM):
     id: str
     field_id: str | None

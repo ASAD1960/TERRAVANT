@@ -1,0 +1,56 @@
+{
+  "version": "0.1.0",
+  "model_name": "cotton_sar_disease",
+  "model_type": "MobileNetV3-Small (TorchScript)",
+  "image_size": 224,
+  "normalization": "ImageNet mean/std",
+  "data_source": {
+    "name": "SAR-CLD-2024",
+    "doi": "10.17632/b3jy2p6k8w.2",
+    "url": "https://data.mendeley.com/datasets/b3jy2p6k8w/2",
+    "license": "CC BY 4.0",
+    "geographic_origin": "Gazipur, Bangladesh"
+  },
+  "dataset_root": "/kaggle/input/datasets/asadwatto/terravant-cotton-sar-cld-split",
+  "split_counts": {
+    "train": 1487,
+    "val": 320,
+    "test": 318
+  },
+  "class_names": [
+    "Bacterial Blight",
+    "Curl Virus",
+    "Healthy Leaf",
+    "Herbicide Growth Damage",
+    "Leaf Hopper Jassids",
+    "Leaf Redding",
+    "Leaf Variegation"
+  ],
+  "class_categories": {
+    "Bacterial Blight": "disease_candidate",
+    "Curl Virus": "disease_candidate",
+    "Healthy Leaf": "healthy_reference",
+    "Herbicide Growth Damage": "abiotic_injury",
+    "Leaf Hopper Jassids": "pest_damage",
+    "Leaf Redding": "symptom_cause_unverified",
+    "Leaf Variegation": "symptom_cause_unverified"
+  },
+  "class_weighting": "normalized inverse-frequency",
+  "selection_metric": "validation macro F1",
+  "metrics": {
+    "best_validation_macro_f1": 0.9856366279866418,
+    "test_accuracy": 0.9874213836477987,
+    "test_balanced_accuracy": 0.9886150563305146,
+    "test_macro_f1": 0.987421550350612
+  },
+  "trained_at": "2026-12-05T06:57:02.685948+00:00",
+  "seed": 42,
+  "field_condition_validated": false,
+  "geographic_validation": "Bangladesh source dataset; not validated for Punjab, Pakistan",
+  "limitations": [
+    "Leaf Redding and Leaf Variegation causes are unverified.",
+    "Herbicide Growth Damage is abiotic injury, not infectious disease.",
+    "Leaf Hopper Jassids is a pest-damage class.",
+    "Punjab field validation is required before practical use."
+  ]
+}
