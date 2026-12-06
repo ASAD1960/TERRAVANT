@@ -61,15 +61,15 @@ function SoilPanel({ fieldId }: { fieldId: string }) {
   ] as const;
 
   return (
-    <div className="mt-4 border-l-2 border-leaf pl-4">
+    <div className="tv-soil-panel mt-4">
       <p className="text-sm font-semibold">Soil tests</p>
       {data?.length ? (
         <>
-          <table className="mt-2 w-full text-sm">
-            <thead className="text-left text-xs text-muted">
+          <table className="tv-soil-table mt-2 w-full text-sm">
+            <thead className="tv-soil-table-head text-left text-xs text-muted">
               <tr><th className="py-1">Date</th><th>N</th><th>P</th><th>K</th><th>pH</th><th>EC</th></tr>
             </thead>
-            <tbody>
+            <tbody className="tv-soil-table-body">
               {data.slice(0, 3).map((s) => (
                 <tr key={s.id} className="tabular-nums">
                   <td className="py-1">{dateShort(s.tested_on || s.recorded_at)}</td>
@@ -151,15 +151,15 @@ export default function FarmDetail() {
   return (
     <>
       <p className="mb-3 text-sm"><Link className="font-semibold text-forest underline" to="/app/farms">â† All farms</Link></p>
-      <PageHeader title={data.farm_name} subtitle={[data.location, data.area ? `${data.area} ${data.area_unit}` : null].filter(Boolean).join(" Â· ")}
+      <PageHeader title={data.farm_name} subtitle={[data.location, data.area ? `${data.area} ${data.area_unit}` : null].filter(Boolean).join(" · ")}
         action={<button type="button" aria-busy={del.isPending} disabled={del.isPending} className="btn-quiet !border-danger !text-danger hover:!bg-danger/10" onClick={() => { if (window.confirm(`Delete ${data.farm_name} and all its fields? This cannot be undone.`)) del.mutate(); }}>Delete farm</button>} />
       <h2 className="mb-3 text-lg font-bold">Fields</h2>
       {data.fields.length === 0 ? <Empty title="No fields yet">Add a field below. Add coordinates to get a field-specific weather forecast.</Empty> : (
         <ul className="space-y-8">
           {data.fields.map((f) => (
-            <li key={f.id}>
+            <li key={f.id} className="tv-field-card">
               <div className="flex flex-wrap items-baseline justify-between gap-2"><span className="font-bold text-forest">{f.field_name}</span>
-                <span className="text-sm text-muted">{[f.area ? `${f.area} area units` : null, f.soil_type, f.latitude != null ? `${f.latitude}, ${f.longitude}` : "no coordinates"].filter(Boolean).join(" Â· ")}</span></div>
+                <span className="text-sm text-muted">{[f.area ? `${f.area} area units` : null, f.soil_type, f.latitude != null ? `${f.latitude}, ${f.longitude}` : "no coordinates"].filter(Boolean).join(" · ")}</span></div>
               <SoilPanel fieldId={f.id} />
             </li>
           ))}

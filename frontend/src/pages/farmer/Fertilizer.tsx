@@ -22,7 +22,7 @@ export default function Fertilizer() {
   return (
     <>
       <PageHeader title="Fertilizer guidance" subtitle="Evidence-aware soil measurements and crop-specific management context. No unsupported deficiency labels or fertilizer rates." />
-      <form onSubmit={handleSubmit((v) => m.mutate(v))} aria-busy={m.isPending} className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" noValidate>
+      <form onSubmit={handleSubmit((v) => m.mutate(v))} aria-busy={m.isPending} className="tv-fertilizer-form grid gap-5 sm:grid-cols-2 lg:grid-cols-3" noValidate>
         <SelectField
           label="Field (optional)"
           {...register("field_id")}
@@ -60,13 +60,13 @@ export default function Fertilizer() {
 />
         <div className="sm:col-span-2 lg:col-span-3"><button type="submit" className="btn" disabled={m.isPending}>{m.isPending ? "Checkingâ€¦" : "Get guidance"}</button></div>
       </form>
-      <div className="mt-10" aria-live="polite">
+      <div className="tv-fertilizer-results mt-10" aria-live="polite">
         {m.error && <Banner kind="error">{(m.error as Error).message}</Banner>}
         {r && (
-          <section className="section-rule space-y-6">
+          <section className="tv-fertilizer-result section-rule space-y-6">
             {r.needs_lab_test && <Banner kind="warn"><strong>Get a laboratory soil test before acting.</strong><ul className="mt-1 list-disc pl-5">{r.lab_test_reasons.map((x) => <li key={x}>{x}</li>)}</ul></Banner>}
             {Object.keys(r.nutrient_status).length > 0 && (
-              <dl className="grid grid-cols-3 gap-4">
+              <dl className="tv-nutrient-grid grid grid-cols-3 gap-4">
                 {Object.entries(r.nutrient_status).map(([k, v]) => (
                   <div key={k}>
                     <dt className="text-sm text-muted">{titleCase(k)}</dt>
@@ -78,7 +78,7 @@ export default function Fertilizer() {
                 ))}
               </dl>
             )}
-            <section className="rounded-lg border border-forest/15 p-4">
+            <section className="tv-soil-provenance rounded-lg border border-forest/15 p-4">
               <h2 className="font-bold">Soil report provenance</h2>
               <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
                 <div><dt className="text-muted">Laboratory</dt><dd>{r.soil_context.laboratory || "Not specified"}</dd></div>

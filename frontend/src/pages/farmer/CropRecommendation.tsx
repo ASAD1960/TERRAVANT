@@ -1,4 +1,4 @@
-import { zodResolver } from "@hookform/resolvers/zod";
+﻿import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
@@ -29,7 +29,7 @@ export default function CropRecommendation() {
   return (
     <>
       <PageHeader title="Crop recommendation" subtitle="Enter soil and climate readings to see which crops they most resemble." />
-      <form onSubmit={handleSubmit((v) => m.mutate(v))} aria-busy={m.isPending} className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" noValidate>
+      <form onSubmit={handleSubmit((v) => m.mutate(v))} aria-busy={m.isPending} className="tv-crop-form grid gap-5 sm:grid-cols-2 lg:grid-cols-3" noValidate>
         {FIELDS.map((f) => <TextField key={f.k} label={f.label} hint={f.hint} type="number" step="any" {...register(f.k)} error={errors[f.k]?.message as string | undefined} />)}
         <SelectField label="Link to field (optional)" {...register("field_id")} options={[{ value: "", label: "None" }, ...(fields.data ?? []).map((f) => ({ value: f.id, label: f.field_name }))]} />
         <div className="flex items-end"><button type="submit" className="btn w-full" disabled={m.isPending}>{m.isPending ? "Analysing…" : "Get recommendation"}</button></div>
@@ -38,13 +38,13 @@ export default function CropRecommendation() {
       <div className="mt-10" aria-live="polite">
         {m.error && <Banner kind={(m.error as { status?: number }).status === 503 ? "warn" : "error"}>{(m.error as Error).message}</Banner>}
         {r && (
-          <section className="section-rule">
+          <section className="tv-crop-result section-rule">
             <p className="text-sm text-muted">Best match</p>
             <p className="text-4xl font-extrabold text-forest">{titleCase(r.predicted_crop)}</p>
             <p className="mt-1 text-sm text-muted">Model confidence {Math.round(r.confidence * 100)}% — an estimate by the model, not a guarantee.</p>
-            <div className="mt-6 grid gap-8 md:grid-cols-2">
-              <div className="space-y-4"><h2 className="font-bold">Top three</h2>{r.alternatives.map((a) => <ConfidenceBar key={a.label} label={titleCase(a.label)} value={a.probability} />)}</div>
-              <div><h2 className="font-bold">What mattered most</h2><p className="text-xs text-muted">{r.explanation.method}</p>
+            <div className="tv-crop-result-grid mt-6 grid gap-8 md:grid-cols-2">
+              <div className="tv-crop-result-panel space-y-4"><h2 className="font-bold">Top three</h2>{r.alternatives.map((a) => <ConfidenceBar key={a.label} label={titleCase(a.label)} value={a.probability} />)}</div>
+              <div className="tv-crop-result-panel"><h2 className="font-bold">What mattered most</h2><p className="text-xs text-muted">{r.explanation.method}</p>
                 <ul className="mt-2 divide-y divide-forest/10 text-sm">{r.explanation.top_factors.map((f) => (
                   <li key={f.feature} className="flex justify-between py-2"><span>{titleCase(f.feature)} <span className="text-muted">({f.value})</span></span><span className="tabular-nums text-muted">weight {f.importance.toFixed(2)}</span></li>))}</ul></div>
             </div>

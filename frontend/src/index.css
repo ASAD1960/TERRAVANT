@@ -3741,7 +3741,7 @@
   }
 }
 
-/* TERRAVANT — Minimal Sidebar Refinement */
+/* TERRAVANT - Minimal Sidebar Refinement */
 
 .tv-app-shell .tv-sidebar-nav {
   padding: 22px 14px 14px;
@@ -3835,7 +3835,7 @@
 }
 
 
-/* TERRAVANT — Sidebar spacing and alignment */
+/* TERRAVANT - Sidebar spacing and alignment */
 .tv-app-shell .tv-sidebar-nav {
   padding: 22px 14px 14px;
 }
@@ -3907,7 +3907,7 @@
 }
 
 
-/* TERRAVANT — Desktop workspace layout correction */
+/* TERRAVANT - Desktop workspace layout correction */
 @media (min-width: 1024px) {
   .tv-app-shell {
     min-height: 100vh;
@@ -3983,7 +3983,7 @@
   }
 }
 
-/* TERRAVANT — Final Sidebar Refinement */
+/* TERRAVANT - Final Sidebar Refinement */
 @media (min-width: 1024px) {
   .tv-app-shell .tv-sidebar {
     position: sticky;
@@ -4090,7 +4090,7 @@
   }
 }
 
-/* TERRAVANT — desktop sidebar and content alignment */
+/* TERRAVANT - desktop sidebar and content alignment */
 @media (min-width: 1024px) {
   .tv-app-shell {
     display: flex;
@@ -4112,5 +4112,433 @@
     width: auto;
     min-width: 0;
     margin-left: 0;
+  }
+}
+/* TERRAVANT â€” Dashboard metric accents */
+.tv-app-shell .tv-dashboard-metrics > .tv-dashboard-metric:nth-child(1)::before {
+  background: #6c9259;
+}
+
+.tv-app-shell .tv-dashboard-metrics > .tv-dashboard-metric:nth-child(2)::before {
+  background: #568caa;
+}
+
+.tv-app-shell .tv-dashboard-metrics > .tv-dashboard-metric:nth-child(3)::before {
+  background: #c18a4c;
+}
+
+.tv-app-shell .tv-dashboard-metrics > .tv-dashboard-metric:nth-child(4)::before {
+  background: #7b83a8;
+}
+
+.tv-app-shell .tv-dashboard-metrics > .tv-dashboard-metric:nth-child(1) .tv-dashboard-metric-top span:last-child {
+  color: #6c9259;
+}
+
+.tv-app-shell .tv-dashboard-metrics > .tv-dashboard-metric:nth-child(2) .tv-dashboard-metric-top span:last-child {
+  color: #568caa;
+}
+
+.tv-app-shell .tv-dashboard-metrics > .tv-dashboard-metric:nth-child(3) .tv-dashboard-metric-top span:last-child {
+  color: #b47b3f;
+}
+
+.tv-app-shell .tv-dashboard-metrics > .tv-dashboard-metric:nth-child(4) .tv-dashboard-metric-top span:last-child {
+  color: #737ba0;
+}
+
+.tv-app-shell .tv-dashboard-metric-value {
+  margin-top: 24px;
+  line-height: 1.15;
+}
+
+@media (hover: hover) {
+  .tv-app-shell .tv-dashboard-metric:hover {
+    box-shadow: 0 10px 24px rgba(30, 55, 35, 0.075);
+  }
+}
+
+/* TERRAVANT - Administration tables */
+.tv-admin-table-wrap {
+  overflow-x: auto;
+  border: 1px solid rgba(57, 91, 62, 0.13);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 4px 16px rgba(35, 55, 38, 0.035);
+}
+
+.tv-admin-table {
+  min-width: 680px;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.tv-admin-table-head th {
+  padding: 14px 16px;
+  background: #f4f7f1;
+  border-bottom: 1px solid rgba(57, 91, 62, 0.12);
+  white-space: nowrap;
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+  font-size: 0.68rem;
+}
+
+.tv-admin-table-body td {
+  padding: 14px 16px;
+  border-bottom: 1px solid rgba(57, 91, 62, 0.08);
+  vertical-align: middle;
+}
+
+.tv-admin-table-row:last-child td {
+  border-bottom: 0;
+}
+
+.tv-admin-table-row {
+  transition: background-color 160ms ease;
+}
+
+.tv-admin-table-row:hover {
+  background: #f7f9f5;
+}
+
+.tv-admin-table-body td:first-child {
+  color: #34483a;
+}
+
+@media (max-width: 640px) {
+  .tv-admin-table-wrap {
+    border-radius: 12px;
+  }
+
+  .tv-admin-table-head th,
+  .tv-admin-table-body td {
+    padding: 12px;
+  }
+}
+
+/* TERRAVANT - Farm detail */
+.tv-field-card {
+  padding: 22px;
+  border: 1px solid rgba(57, 91, 62, 0.13);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 4px 16px rgba(35, 55, 38, 0.035);
+}
+
+.tv-soil-panel {
+  margin-top: 18px;
+  padding: 18px;
+  border: 1px solid rgba(57, 91, 62, 0.12);
+  border-radius: 14px;
+  background: #f8faf6;
+}
+
+.tv-soil-table {
+  min-width: 540px;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.tv-soil-table-head th {
+  padding: 11px 12px;
+  background: #eef3eb;
+  border-bottom: 1px solid rgba(57, 91, 62, 0.12);
+  white-space: nowrap;
+  font-size: 0.7rem;
+  letter-spacing: 0.025em;
+}
+
+.tv-soil-table-body td {
+  padding: 12px;
+  border-bottom: 1px solid rgba(57, 91, 62, 0.08);
+  white-space: nowrap;
+}
+
+.tv-soil-table-body tr:last-child td {
+  border-bottom: 0;
+}
+
+@media (max-width: 640px) {
+  .tv-field-card { padding: 15px; border-radius: 14px; }
+  .tv-soil-panel { padding: 12px; }
+}
+
+/* TERRAVANT - Farm list */
+.tv-farm-list {
+  display: grid;
+  gap: 12px;
+}
+
+.tv-farm-list-item {
+  overflow: hidden;
+  border: 1px solid rgba(57, 91, 62, 0.13);
+  border-radius: 15px;
+  background: #fff;
+  box-shadow: 0 3px 12px rgba(35, 55, 38, 0.03);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.tv-farm-list-item:hover {
+  border-color: rgba(83, 125, 76, 0.35);
+  box-shadow: 0 8px 20px rgba(35, 55, 38, 0.07);
+}
+
+.tv-farm-list-link {
+  min-height: 78px;
+  padding: 16px 18px;
+  text-decoration: none;
+}
+
+.tv-farm-list-link:focus-visible {
+  outline: 2px solid #6c9259;
+  outline-offset: -3px;
+}
+
+.tv-farm-form {
+  padding: 22px;
+  border: 1px solid rgba(57, 91, 62, 0.13);
+  border-radius: 16px;
+  background: #fff;
+}
+
+@media (max-width: 640px) {
+  .tv-farm-list-link {
+    min-height: 70px;
+    padding: 14px;
+  }
+
+  .tv-farm-form {
+    padding: 15px;
+  }
+}
+
+/* TERRAVANT - Crop recommendation */
+.tv-crop-form {
+  padding: 22px;
+  border: 1px solid rgba(57, 91, 62, 0.13);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 4px 16px rgba(35, 55, 38, 0.035);
+}
+
+.tv-crop-result {
+  padding: 26px;
+  border: 1px solid rgba(57, 91, 62, 0.14);
+  border-radius: 18px;
+  background: linear-gradient(145deg, #f5f8f1 0%, #fff 72%);
+}
+
+.tv-crop-result > p.text-4xl {
+  margin-top: 8px;
+  letter-spacing: -0.035em;
+}
+
+.tv-crop-result-grid {
+  align-items: start;
+}
+
+.tv-crop-result-panel {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid rgba(57, 91, 62, 0.11);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.tv-crop-result-panel li {
+  gap: 12px;
+}
+
+@media (max-width: 640px) {
+  .tv-crop-form,
+  .tv-crop-result {
+    padding: 15px;
+    border-radius: 14px;
+  }
+
+  .tv-crop-result-panel {
+    padding: 14px;
+  }
+}
+
+/* TERRAVANT - Disease detection */
+.tv-disease-layout { align-items: start; }
+.tv-disease-upload {
+  padding: 20px;
+  border: 1px solid rgba(57, 91, 62, 0.13);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 4px 16px rgba(35, 55, 38, 0.035);
+}
+.tv-disease-select { border-radius: 10px; }
+.tv-disease-dropzone {
+  aspect-ratio: 4 / 3;
+  min-height: 220px;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #f3f7ef, #fafbf8);
+  transition: border-color 160ms ease, background 160ms ease;
+}
+.tv-disease-dropzone:hover {
+  border-color: #6c9259;
+  background: #f0f5eb;
+}
+.tv-disease-dropzone:focus-visible {
+  outline: 2px solid #6c9259;
+  outline-offset: 3px;
+}
+.tv-disease-results { min-width: 0; }
+.tv-disease-result {
+  padding: 24px;
+  border: 1px solid rgba(57, 91, 62, 0.13);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 4px 16px rgba(35, 55, 38, 0.035);
+}
+.tv-disease-result > p.text-3xl {
+  margin-top: 6px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 640px) {
+  .tv-disease-upload, .tv-disease-result {
+    padding: 15px;
+    border-radius: 14px;
+  }
+}
+/* TERRAVANT - Yield prediction */
+.tv-yield-form {
+  padding: 24px;
+  border: 1px solid rgba(57, 91, 62, 0.13);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 4px 16px rgba(35, 55, 38, 0.035);
+}
+.tv-yield-form > label { min-height: 44px; }
+.tv-yield-form input:focus-visible,
+.tv-yield-form select:focus-visible {
+  outline: 2px solid #6c9259;
+  outline-offset: 2px;
+}
+.tv-yield-results { min-width: 0; }
+.tv-yield-result {
+  padding: 24px;
+  border: 1px solid rgba(57, 91, 62, 0.13);
+  border-radius: 18px;
+  background: linear-gradient(145deg, #f5f8f1 0%, #fff 72%);
+}
+.tv-yield-result > p.text-4xl {
+  margin-top: 8px;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+}
+.tv-yield-result > p.text-4xl span {
+  letter-spacing: 0;
+}
+@media (max-width: 640px) {
+  .tv-yield-form, .tv-yield-result {
+    padding: 15px;
+    border-radius: 14px;
+  }
+}
+/* TERRAVANT - Fertilizer guidance */
+.tv-fertilizer-form {
+  padding: 24px;
+  border: 1px solid rgba(57, 91, 62, 0.13);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 4px 16px rgba(35, 55, 38, 0.035);
+}
+.tv-fertilizer-form > div:last-child { padding-top: 8px; }
+.tv-fertilizer-form input:focus-visible,
+.tv-fertilizer-form select:focus-visible {
+  outline: 2px solid #6c9259;
+  outline-offset: 2px;
+}
+.tv-fertilizer-results { min-width: 0; }
+.tv-fertilizer-result {
+  padding: 24px;
+  border: 1px solid rgba(57, 91, 62, 0.13);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 4px 16px rgba(35, 55, 38, 0.035);
+}
+.tv-nutrient-grid > div {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid rgba(57, 91, 62, 0.12);
+  border-radius: 13px;
+  background: #f7f9f5;
+}
+.tv-nutrient-grid dd { overflow-wrap: anywhere; }
+.tv-soil-provenance {
+  background: #f8faf6;
+  border-radius: 14px;
+}
+.tv-soil-provenance dd { overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .tv-fertilizer-form, .tv-fertilizer-result { padding: 15px; border-radius: 14px; }
+  .tv-nutrient-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .tv-nutrient-grid > div { padding: 12px; }
+}
+@media (max-width: 380px) {
+  .tv-nutrient-grid { grid-template-columns: 1fr; }
+}
+
+/* TERRAVANT - Notifications */
+.tv-notification-list {
+  display: grid;
+  gap: 10px;
+  border: 0;
+}
+
+.tv-notification-item {
+  position: relative;
+  min-width: 0;
+  padding: 18px 20px;
+  border: 1px solid rgba(57, 91, 62, 0.13);
+  border-radius: 15px;
+  background: #fff;
+  box-shadow: 0 3px 12px rgba(35, 55, 38, 0.03);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.tv-notification-item.is-unread {
+  border-left: 3px solid #6c9259;
+  background: linear-gradient(100deg, #f6f9f2, #fff 38%);
+}
+
+.tv-notification-item.is-read {
+  background: #fafbf9;
+}
+
+.tv-notification-item:hover {
+  border-color: rgba(83, 125, 76, 0.32);
+  box-shadow: 0 7px 18px rgba(35, 55, 38, 0.055);
+}
+
+.tv-notification-content {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.tv-notification-content > p:first-child {
+  color: #34483a;
+  line-height: 1.45;
+}
+
+.tv-notification-content > p:nth-child(2) {
+  margin-top: 5px;
+  line-height: 1.6;
+}
+
+.tv-notification-content > p:last-child {
+  margin-top: 9px;
+}
+
+@media (max-width: 640px) {
+  .tv-notification-item {
+    padding: 15px;
+    gap: 12px;
+    border-radius: 13px;
   }
 }

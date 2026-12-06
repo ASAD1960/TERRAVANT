@@ -34,9 +34,9 @@ function Users() {
   if (isLoading) return <Spinner />;
   if (error) return <Banner kind="error">{(error as Error).message}</Banner>;
   return (
-    <div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead className="text-xs text-muted"><tr><th className="py-2 font-medium">Name</th><th className="font-medium">Email</th><th className="font-medium">Roles</th><th className="font-medium">Joined</th><th className="font-medium">Status</th></tr></thead>
-      <tbody className="divide-y divide-forest/10">{data?.map((u) => (
-        <tr key={u.id}><td className="py-3 font-semibold">{u.full_name}</td><td>{u.email}</td><td>{u.role_names.join(", ")}</td><td>{dateShort(u.created_at)}</td>
+    <div className="tv-admin-table-wrap overflow-x-auto"><table className="tv-admin-table w-full text-left text-sm"><thead className="tv-admin-table-head text-xs text-muted"><tr><th className="py-2 font-medium">Name</th><th className="font-medium">Email</th><th className="font-medium">Roles</th><th className="font-medium">Joined</th><th className="font-medium">Status</th></tr></thead>
+      <tbody className="tv-admin-table-body divide-y divide-forest/10">{data?.map((u) => (
+        <tr className="tv-admin-table-row" key={u.id}><td className="py-3 font-semibold">{u.full_name}</td><td>{u.email}</td><td>{u.role_names.join(", ")}</td><td>{dateShort(u.created_at)}</td>
           <td>{u.id === me?.id ? <span className="text-muted">You</span> : <button type="button" aria-busy={setStatus.isPending} disabled={setStatus.isPending} className="btn-quiet !px-3 !py-1" onClick={() => setStatus.mutate({ id: u.id, status: u.status === "active" ? "suspended" : "active" })}>{u.status === "active" ? "Suspend" : "Reactivate"}</button>}</td></tr>))}</tbody></table>
       {setStatus.error && <p className="err">{(setStatus.error as Error).message}</p>}</div>
   );
@@ -51,9 +51,9 @@ function ModelsTab({ isAdmin }: { isAdmin: boolean }) {
   return (
     <div className="space-y-6">
       <ul className="flex flex-wrap gap-x-8 gap-y-2 text-sm">{Object.entries(data.artifacts_present).map(([k, v]) => <li key={k}><span className={v ? "text-forest" : "text-danger"}>{v ? "● deployed" : "○ missing"}</span> {k.replace("_", " ")}</li>)}</ul>
-      <div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead className="text-xs text-muted"><tr><th className="py-2 font-medium">Model</th><th className="font-medium">Version</th><th className="font-medium">Type</th><th className="font-medium">Data</th><th className="font-medium">Status</th></tr></thead>
-        <tbody className="divide-y divide-forest/10">{data.versions.map((v) => (
-          <tr key={v.id}><td className="py-3 font-semibold">{v.model_name}</td><td>{v.version}</td><td>{v.model_type}</td>
+      <div className="tv-admin-table-wrap overflow-x-auto"><table className="tv-admin-table w-full text-left text-sm"><thead className="tv-admin-table-head text-xs text-muted"><tr><th className="py-2 font-medium">Model</th><th className="font-medium">Version</th><th className="font-medium">Type</th><th className="font-medium">Data</th><th className="font-medium">Status</th></tr></thead>
+        <tbody className="tv-admin-table-body divide-y divide-forest/10">{data.versions.map((v) => (
+          <tr className="tv-admin-table-row" key={v.id}><td className="py-3 font-semibold">{v.model_name}</td><td>{v.version}</td><td>{v.model_type}</td>
             <td className={v.data_source?.startsWith("synthetic") ? "font-semibold text-amber" : ""}>{v.data_source ?? "—"}</td>
             <td>{isAdmin ? <select aria-label={`Status of ${v.model_name}`} className="input !w-auto !py-1" value={v.deployment_status} onChange={(e) => setSt.mutate({ id: v.id, s: e.target.value })}>{["staged", "active", "retired"].map((s) => <option key={s}>{s}</option>)}</select> : v.deployment_status}</td></tr>))}</tbody></table></div>
     </div>
@@ -65,7 +65,7 @@ function AuditTab() {
   if (isLoading) return <Spinner />;
   if (error) return <Banner kind="error">{(error as Error).message}</Banner>;
   return (
-    <div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead className="text-xs text-muted"><tr><th className="py-2 font-medium">When</th><th className="font-medium">Action</th><th className="font-medium">Resource</th><th className="font-medium">Details</th></tr></thead>
-      <tbody className="divide-y divide-forest/10">{data?.map((a) => <tr key={a.id}><td className="whitespace-nowrap py-2">{new Date(a.created_at).toLocaleString()}</td><td className="font-semibold">{a.action}</td><td>{a.resource ?? "—"}</td><td className="max-w-xs truncate text-xs text-muted">{a.details ? JSON.stringify(a.details) : ""}</td></tr>)}</tbody></table></div>
+    <div className="tv-admin-table-wrap overflow-x-auto"><table className="tv-admin-table w-full text-left text-sm"><thead className="tv-admin-table-head text-xs text-muted"><tr><th className="py-2 font-medium">When</th><th className="font-medium">Action</th><th className="font-medium">Resource</th><th className="font-medium">Details</th></tr></thead>
+      <tbody className="tv-admin-table-body divide-y divide-forest/10">{data?.map((a) => <tr className="tv-admin-table-row" key={a.id}><td className="whitespace-nowrap py-2">{new Date(a.created_at).toLocaleString()}</td><td className="font-semibold">{a.action}</td><td>{a.resource ?? "—"}</td><td className="max-w-xs truncate text-xs text-muted">{a.details ? JSON.stringify(a.details) : ""}</td></tr>)}</tbody></table></div>
   );
 }

@@ -4,6 +4,7 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
+  Cell,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -267,10 +268,22 @@ export default function Dashboard() {
                     />
                     <Bar
                       dataKey="value"
-                      fill="#315b43"
-                      radius={[4, 4, 0, 0]}
+                      radius={[6, 6, 0, 0]}
                       maxBarSize={48}
-                    />
+                    >
+                      {counts.map((item) => (
+                        <Cell
+                          key={item.name}
+                          fill={
+                            item.name === "Crop"
+                              ? "#6b9b59"
+                              : item.name === "Disease"
+                                ? "#d18a55"
+                                : "#568caa"
+                          }
+                        />
+                      ))}
+                    </Bar>
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -291,5 +304,3 @@ export default function Dashboard() {
     </div>
   );
 }
-
-
