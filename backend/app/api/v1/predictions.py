@@ -18,8 +18,8 @@ from app.models import (
     CropPrediction,
     DiseasePrediction,
     FertilizerRecommendation,
-    SoilRecord,
     Notification,
+    SoilRecord,
     User,
     YieldPrediction,
 )

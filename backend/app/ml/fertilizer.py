@@ -1,4 +1,4 @@
-﻿import math
+import math
 
 """Evidence-aware fertilizer guidance.
 
@@ -61,7 +61,6 @@ def recommend(
     if not isinstance(crop_name, str) or not crop_name.strip():
         raise ValueError("Crop name is required.")
 
-    crop = crop_name.strip().lower()
 
     if growth_stage is not None:
         if not isinstance(growth_stage, str):
