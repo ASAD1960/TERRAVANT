@@ -1,0 +1,129 @@
+{
+  "experiment": "Punjab district-level historical yield forecast",
+  "data_source": {
+    "name": "Pakistan district crop area, production and yield",
+    "url": "https://darbar.adaad.org/data/warehouse/crops_district_fy.parquet",
+    "underlying_source": "Pakistan Bureau of Statistics data via Data Darbar"
+  },
+  "geography": "Punjab, Pakistan",
+  "crops": [
+    "wheat",
+    "rice",
+    "maize",
+    "sugarcane",
+    "cotton"
+  ],
+  "target": "yield_t_per_ha",
+  "features": [
+    "district_code",
+    "crop_key",
+    "year",
+    "lag_1",
+    "lag_2",
+    "rolling_mean_3",
+    "years_since_last"
+  ],
+  "training_years": "1981-2021, subject to available observations",
+  "test_years": "2022-2024",
+  "evaluation": "Rolling one-step-ahead; previous observed yields are used",
+  "filtering": {
+    "positive_yield_required": true,
+    "positive_production_required": true,
+    "minimum_area_000ha": 0.1
+  },
+  "train_records": 5201,
+  "test_records": 427,
+  "model": {
+    "mae": 1.9218,
+    "rmse": 4.5204,
+    "r2": 0.9722,
+    "records": 427
+  },
+  "last_observed_yield_baseline": {
+    "mae": 1.7191,
+    "rmse": 3.9615,
+    "r2": 0.9786,
+    "records": 427
+  },
+  "beats_baseline": false,
+  "per_crop": {
+    "wheat": {
+      "model": {
+        "mae": 0.199,
+        "rmse": 0.2466,
+        "r2": 0.8599,
+        "records": 108
+      },
+      "baseline": {
+        "mae": 0.1969,
+        "rmse": 0.2505,
+        "r2": 0.8555,
+        "records": 108
+      }
+    },
+    "rice": {
+      "model": {
+        "mae": 0.2093,
+        "rmse": 0.2678,
+        "r2": 0.3623,
+        "records": 99
+      },
+      "baseline": {
+        "mae": 0.2096,
+        "rmse": 0.2718,
+        "r2": 0.3427,
+        "records": 99
+      }
+    },
+    "maize": {
+      "model": {
+        "mae": 1.6423,
+        "rmse": 2.6256,
+        "r2": -0.3814,
+        "records": 58
+      },
+      "baseline": {
+        "mae": 1.413,
+        "rmse": 1.8967,
+        "r2": 0.2791,
+        "records": 58
+      }
+    },
+    "sugarcane": {
+      "model": {
+        "mae": 6.6157,
+        "rmse": 9.3554,
+        "r2": 0.4844,
+        "records": 94
+      },
+      "baseline": {
+        "mae": 5.7814,
+        "rmse": 8.2375,
+        "r2": 0.6002,
+        "records": 94
+      }
+    },
+    "cotton": {
+      "model": {
+        "mae": 0.9009,
+        "rmse": 1.1151,
+        "r2": -0.3464,
+        "records": 68
+      },
+      "baseline": {
+        "mae": 0.9802,
+        "rmse": 1.2109,
+        "r2": -0.5875,
+        "records": 68
+      }
+    }
+  },
+  "limitations": [
+    "District-level historical estimates, not farm-level predictions.",
+    "Rolling one-step evaluation uses the previous observed actual yield.",
+    "No rainfall, soil, irrigation or fertilizer covariates are available.",
+    "Source records and historical district boundaries may have inconsistencies.",
+    "Evaluation does not establish prospective operational accuracy.",
+    "Prediction intervals have not been calibrated."
+  ]
+}

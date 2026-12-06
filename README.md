@@ -114,7 +114,7 @@ Features include:
 
 ### 3.2 Crop Recommendation
 
-The crop recommendation module accepts agricultural and environmental parameters and generates crop predictions using a machine-learning model.
+The crop recommendation module accepts agricultural and environmental parameters and generates crop predictions using a machine-learning classifier.
 
 Features include:
 
@@ -123,11 +123,13 @@ Features include:
 - Structured prediction results.
 - Model metadata and version tracking.
 
-**Data limitation:** The currently integrated crop recommendation model uses synthetic demonstration data. Its predictions have not yet been validated for real-world agricultural recommendations.
+**Data limitation:** The currently integrated production artifact was trained using synthetic demonstration data. Its predictions have not been independently validated against real Punjab field observations and should not be treated as locally validated agronomic recommendations.
+
+The training pipeline requires an explicitly supplied CSV dataset. Experimental candidates are saved separately from production artifacts to prevent accidental replacement of the deployed model.
 
 ### 3.3 Yield Prediction
 
-The yield prediction module estimates potential crop yield using available agricultural and environmental information.
+The yield prediction module estimates potential crop yield using agricultural and environmental inputs.
 
 Features include:
 
@@ -136,7 +138,23 @@ Features include:
 - Prediction result presentation.
 - Model metadata integration.
 
-**Data limitation:** The current yield prediction artifact also uses synthetic demonstration data and requires validation against real regional agricultural observations.
+**Data limitation:** The currently integrated production artifact uses synthetic demonstration data. It has not been validated against independent regional field observations.
+
+A separate experimental district-level forecasting study was conducted using historical Punjab crop statistics obtained through Data Darbar, sourced from Pakistan Bureau of Statistics data.
+
+The experiment covered wheat, rice, maize, sugarcane, and cotton, using historical district-level yield observations. Its 2022?2024 evaluation produced:
+
+| Metric | Experimental Random Forest | Last-observed-yield baseline |
+|---|---:|---:|
+| MAE (t/ha) | 1.9218 | 1.7191 |
+| RMSE (t/ha) | 4.5204 | 3.9615 |
+| R? | 0.9722 | 0.9786 |
+
+The experimental model did not outperform the baseline and has not been integrated into production.
+
+This dataset represents aggregated district-level statistics, not individual farm or field measurements. The experiment does not establish field-level predictive accuracy.
+
+The yield training pipeline also requires an explicitly supplied CSV dataset and saves experimental candidates separately from production artifacts.
 
 ### 3.4 Plant Disease Detection
 
@@ -239,8 +257,9 @@ Machine-learning components are maintained separately from the primary applicati
 
 | Model | Architecture / Method | Classes or Purpose | Current Status |
 |---|---|---|---|
-| Crop Recommendation | Scikit-learn | Crop classification | Integrated; synthetic data |
-| Yield Prediction | Scikit-learn | Yield estimation | Integrated; synthetic data |
+| Crop Recommendation | Scikit-learn | Crop classification | Integrated; synthetic-data artifact; validation pending |
+| Yield Prediction | Scikit-learn | Yield estimation | Integrated; synthetic-data artifact; validation pending |
+| District Yield Forecast Experiment | Random Forest | Punjab district-level historical yield forecasting | Experimental; not approved for production |
 | Plant Disease Detection | MobileNetV3-Small | 38 classes | Integrated |
 | Cotton Disease Detection | MobileNetV3-Small | 7 classes | Integrated |
 | Fertilizer Guidance | Evidence-aware rules | Soil measurement and preliminary guidance | Integrated |
@@ -723,8 +742,8 @@ Never use demonstration credentials or development secrets in production.
 | Evidence-aware fertilizer guidance | Implemented |
 | Notifications | Implemented |
 | Weather integration | Implemented |
-| Crop recommendation | Integrated; synthetic demonstration data |
-| Yield prediction | Integrated; synthetic demonstration data |
+| Crop recommendation | Integrated; synthetic demonstration model; CSV-only experimental training |
+| Yield prediction | Integrated; synthetic demonstration model; CSV-only experimental training |
 | Plant disease detection | Integrated; 38 classes |
 | Cotton disease detection | Integrated; 7 classes |
 | Automated backend tests | Implemented |
@@ -742,6 +761,8 @@ Never use demonstration credentials or development secrets in production.
 
 - [ ] Validate crop recommendation using real regional agricultural datasets.
 - [ ] Improve yield prediction using field observations.
+- [ ] Improve district-level yield forecasting beyond the historical baseline.
+- [ ] Obtain and validate real field-level crop recommendation and yield datasets.
 - [ ] Integrate verified Punjab soil-test interpretation and crop-specific fertilizer recommendations.
 - [ ] Expand weather-driven agricultural intelligence.
 - [ ] Add regional crop calendars and agricultural guidance.
