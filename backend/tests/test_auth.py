@@ -409,3 +409,32 @@ def test_forgot_password_smtp_failure_preserves_generic_response(client, monkeyp
     assert existing.status_code == missing.status_code == 200
     assert existing.json() == missing.json()
     assert "dev_reset_token" not in existing.json()
+
+def test_forgot_password_cooldown_blocks_duplicate_requests(client, monkeypatch):
+    from types import SimpleNamespace
+
+    import app.api.v1.auth as auth
+
+    sent = []
+    monkeypatch.setattr(auth, "smtp_is_configured", lambda: True)
+    monkeypatch.setattr(
+        auth, "send_password_reset_email",
+        lambda email, token: sent.append((email, token)),
+    )
+    monkeypatch.setattr(
+        auth, "get_settings", lambda: SimpleNamespace(ENV="production")
+    )
+
+    email = "cooldown-check@example.com"
+    assert client.post(
+        "/api/v1/auth/register",
+        json={"full_name": "Cooldown Check", "email": email, "password": PW},
+    ).status_code == 201
+
+    first = client.post("/api/v1/auth/forgot-password", json={"email": email})
+    second = client.post("/api/v1/auth/forgot-password", json={"email": email})
+
+    assert first.status_code == second.status_code == 200
+    assert first.json() == second.json()
+    assert "dev_reset_token" not in first.json()
+    assert len(sent) == 1

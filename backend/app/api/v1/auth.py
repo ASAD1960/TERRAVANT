@@ -22,7 +22,7 @@ from app.core.security import (
     verify_password,
 )
 from app.database import get_db
-from app.middleware.rate_limit import auth_rate_limit
+from app.middleware.rate_limit import auth_rate_limit, password_reset_allowed
 from app.models import Role, User, UserSession, UserStatus
 from app.schemas.common import Message
 from app.schemas.user import (
@@ -269,10 +269,14 @@ def logout(
     dependencies=[Depends(auth_rate_limit)],
 )
 def forgot(body: ForgotIn, db: Session = Depends(get_db)):
-    user = db.scalar(select(User).where(User.email == body.email.lower()))
     out: dict = {
         "message": "If the account exists, a reset link has been sent."
     }
+
+    if not password_reset_allowed(body.email):
+        return out
+
+    user = db.scalar(select(User).where(User.email == body.email.strip().lower()))
 
     if user:
         token = create_reset_token(
@@ -281,7 +285,7 @@ def forgot(body: ForgotIn, db: Session = Depends(get_db)):
         )
         settings = get_settings()
 
-        if smtp_is_configured():
+        if settings.ENV != "test" and smtp_is_configured():
             try:
                 send_password_reset_email(user.email, token)
             except (OSError, smtplib.SMTPException, RuntimeError):

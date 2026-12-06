@@ -1,5 +1,6 @@
 ﻿import hashlib
 import logging
+import threading
 import time
 import uuid
 from collections import defaultdict, deque
@@ -13,6 +14,8 @@ from app.core.config import get_settings
 log = logging.getLogger("terravant.rate_limit")
 
 _hits: dict[str, deque] = defaultdict(deque)
+_reset_requests: dict[str, float] = {}
+_reset_lock = threading.Lock()
 _redis_client: Redis | None = None
 
 _WINDOW_MS = 60_000
@@ -104,6 +107,49 @@ def _memory_rate_limit(key: str, limit: int) -> None:
         )
 
     hits.append(now)
+
+
+
+def password_reset_allowed(email: str, cooldown_seconds: int = 900) -> bool:
+    """Allow one password-reset request per normalized email per cooldown."""
+    settings = get_settings()
+    normalized = email.strip().lower()
+    email_hash = hashlib.sha256(normalized.encode("utf-8")).hexdigest()
+    redis_key = f"terravant:rate-limit:password-reset:{email_hash}"
+
+    if _redis_client is not None:
+        try:
+            return bool(_redis_client.set(
+                redis_key, "1", ex=cooldown_seconds, nx=True
+            ))
+        except RedisError:
+            if getattr(settings, "is_prod", False):
+                log.exception("Redis password-reset limiter unavailable")
+                return False
+            log.warning("Redis unavailable; using development reset cooldown")
+
+    elif getattr(settings, "is_prod", False):
+        log.error("Redis password-reset limiter unavailable in production")
+        return False
+
+    now = time.monotonic()
+    with _reset_lock:
+        expires_at = _reset_requests.get(email_hash, 0.0)
+        if expires_at > now:
+            return False
+
+        _reset_requests[email_hash] = now + cooldown_seconds
+
+        # Periodically discard expired entries to bound memory use.
+        if len(_reset_requests) > 10_000:
+            expired = [
+                key for key, expiry in _reset_requests.items()
+                if expiry <= now
+            ]
+            for key in expired:
+                _reset_requests.pop(key, None)
+
+    return True
 
 
 def auth_rate_limit(request: Request) -> None:
