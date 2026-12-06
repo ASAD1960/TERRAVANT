@@ -438,3 +438,54 @@ def test_forgot_password_cooldown_blocks_duplicate_requests(client, monkeypatch)
     assert first.json() == second.json()
     assert "dev_reset_token" not in first.json()
     assert len(sent) == 1
+
+def test_login_blocks_after_five_failed_attempts(client):
+    email = "login-lockout@example.com"
+    assert client.post(
+        "/api/v1/auth/register",
+        json={"full_name": "Login Lockout", "email": email, "password": PW},
+    ).status_code == 201
+
+    for _ in range(5):
+        response = client.post(
+            "/api/v1/auth/login",
+            json={"email": email, "password": "Wrong-password1"},
+        )
+        assert response.status_code == 401
+
+    blocked = client.post(
+        "/api/v1/auth/login",
+        json={"email": email, "password": "Wrong-password1"},
+    )
+    assert blocked.status_code == 429
+
+
+def test_successful_login_resets_failed_attempts(client):
+    email = "login-reset-limit@example.com"
+    assert client.post(
+        "/api/v1/auth/register",
+        json={"full_name": "Login Reset", "email": email, "password": PW},
+    ).status_code == 201
+
+    for _ in range(4):
+        assert client.post(
+            "/api/v1/auth/login",
+            json={"email": email, "password": "Wrong-password1"},
+        ).status_code == 401
+
+    assert client.post(
+        "/api/v1/auth/login",
+        json={"email": email, "password": PW},
+    ).status_code == 200
+
+    for _ in range(5):
+        assert client.post(
+            "/api/v1/auth/login",
+            json={"email": email, "password": "Wrong-password1"},
+        ).status_code == 401
+
+    blocked = client.post(
+        "/api/v1/auth/login",
+        json={"email": email, "password": "Wrong-password1"},
+    )
+    assert blocked.status_code == 429

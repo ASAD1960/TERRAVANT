@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 from uuid import uuid4
 
 import jwt
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -22,7 +22,7 @@ from app.core.security import (
     verify_password,
 )
 from app.database import get_db
-from app.middleware.rate_limit import auth_rate_limit, password_reset_allowed
+from app.middleware.rate_limit import auth_rate_limit, clear_login_attempts, login_attempt_allowed, password_reset_allowed
 from app.models import Role, User, UserSession, UserStatus
 from app.schemas.common import Message
 from app.schemas.user import (
@@ -129,8 +129,21 @@ def register(body: RegisterIn, db: Session = Depends(get_db)):
     response_model=TokenOut,
     dependencies=[Depends(auth_rate_limit)],
 )
-def login(body: LoginIn, db: Session = Depends(get_db)):
-    user = db.scalar(select(User).where(User.email == body.email.lower()))
+def login(
+    body: LoginIn,
+    request: Request,
+    db: Session = Depends(get_db),
+):
+    email = body.email.strip().lower()
+    client_ip = request.client.host if request.client else "unknown"
+
+    if not login_attempt_allowed(email, client_ip):
+        raise HTTPException(
+            status_code=429,
+            detail="Too many login attempts. Try again in 15 minutes.",
+        )
+
+    user = db.scalar(select(User).where(User.email == email))
 
     # Verify a dummy Argon2 hash for unknown accounts to reduce timing-based enumeration.
     password_hash = user.password_hash if user else _DUMMY_PASSWORD_HASH
@@ -146,11 +159,12 @@ def login(body: LoginIn, db: Session = Depends(get_db)):
             user.id if user else None,
             "auth.login_failed",
             "users",
-            {"email": body.email.lower()},
+            {"email_hash": hashlib.sha256(email.encode("utf-8")).hexdigest()},
         )
         db.commit()
         raise HTTPException(401, "Invalid email or password")
 
+    clear_login_attempts(email, client_ip)
     tokens = _tokens(db, user)
     audit(db, user.id, "auth.login", "users")
     db.commit()

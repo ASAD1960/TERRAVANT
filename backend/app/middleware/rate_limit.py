@@ -195,3 +195,97 @@ def auth_rate_limit(request: Request) -> None:
 
     _memory_rate_limit(key_hash, limit)
 
+_LOGIN_ATTEMPT_SCRIPT = """
+local count = redis.call("INCR", KEYS[1])
+if count == 1 then
+    redis.call("EXPIRE", KEYS[1], ARGV[1])
+end
+return count
+"""
+
+
+_login_attempts: dict[str, tuple[int, float]] = {}
+_login_attempt_lock = threading.Lock()
+
+
+def _login_attempt_key(email: str, client_ip: str) -> str:
+    normalized = email.strip().lower()
+    raw = f"{normalized}\\0{client_ip}"
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+def login_attempt_allowed(
+    email: str,
+    client_ip: str,
+    limit: int = 5,
+    window_seconds: int = 900,
+) -> bool:
+    """Consume one login attempt per email/IP pair within a fixed window."""
+    settings = get_settings()
+    key_hash = _login_attempt_key(email, client_ip)
+    redis_key = f"terravant:rate-limit:login:{key_hash}"
+
+    if _redis_client is not None:
+        try:
+            count = _redis_client.eval(
+                _LOGIN_ATTEMPT_SCRIPT,
+                1,
+                redis_key,
+                window_seconds,
+            )
+            return count <= limit
+        except RedisError:
+            if getattr(settings, "is_prod", False):
+                log.exception("Redis login-attempt limiter unavailable")
+                raise HTTPException(
+                    status_code=503,
+                    detail="Authentication service temporarily unavailable.",
+                )
+            log.warning("Redis login limiter unavailable; using memory fallback")
+
+    elif getattr(settings, "is_prod", False):
+        log.error("Redis login-attempt limiter unavailable in production")
+        raise HTTPException(
+            status_code=503,
+            detail="Authentication rate limiter unavailable.",
+        )
+
+    now = time.monotonic()
+    with _login_attempt_lock:
+        count, expires_at = _login_attempts.get(key_hash, (0, 0.0))
+
+        if expires_at <= now:
+            count = 0
+            expires_at = now + window_seconds
+
+        count += 1
+        _login_attempts[key_hash] = (count, expires_at)
+
+        if len(_login_attempts) > 10_000:
+            expired = [
+                key for key, (_, expiry) in _login_attempts.items()
+                if expiry <= now
+            ]
+            for key in expired:
+                _login_attempts.pop(key, None)
+
+    return count <= limit
+
+
+def clear_login_attempts(email: str, client_ip: str) -> None:
+    """Clear the email/IP attempt counter after successful authentication."""
+    settings = get_settings()
+    key_hash = _login_attempt_key(email, client_ip)
+    redis_key = f"terravant:rate-limit:login:{key_hash}"
+
+    if _redis_client is not None:
+        try:
+            _redis_client.delete(redis_key)
+        except RedisError:
+            log.exception("Could not clear Redis login-attempt counter")
+    elif getattr(settings, "is_prod", False):
+        log.error("Cannot clear login-attempt counter: Redis unavailable")
+
+    with _login_attempt_lock:
+        _login_attempts.pop(key_hash, None)
+
