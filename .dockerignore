@@ -33,7 +33,8 @@ backend/storage
 **/storage
 
 # Local backups and repository metadata
-backups.gitignore
+backups
+.gitignore
 
 # Datasets and unrelated project material
 datasets
