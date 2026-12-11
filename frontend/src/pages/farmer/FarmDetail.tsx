@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import type { z } from "zod";
-import { Banner, Empty, PageHeader, Spinner, TextField } from "../../components/common/ui";
+import { Banner, Empty, Spinner, TextField } from "../../components/common/ui";
 import { api } from "../../services/api";
 import type { FarmDetail as FD } from "../../types";
 import { dateShort, num } from "../../utils/format";
@@ -77,7 +77,7 @@ function SoilPanel({ fieldId }: { fieldId: string }) {
                   <td>{num(s.phosphorus)} {s.phosphorus_unit || ""}</td>
                   <td>{num(s.potassium)} {s.potassium_unit || ""}</td>
                   <td>{num(s.ph, 2)}</td>
-                  <td>{s.electrical_conductivity == null ? "—" : `${s.electrical_conductivity} ${s.ec_unit || ""}`}</td>
+                  <td>{s.electrical_conductivity == null ? "â€”" : `${s.electrical_conductivity} ${s.ec_unit || ""}`}</td>
                 </tr>
               ))}
             </tbody>
@@ -86,8 +86,8 @@ function SoilPanel({ fieldId }: { fieldId: string }) {
             {data.slice(0, 3).map((s) => (
               <p key={s.id} className="text-xs text-muted">
                 {s.laboratory || "Laboratory not specified"}
-                {s.test_method ? ` · ${s.test_method}` : ""}
-                {s.report_reference ? ` · Ref: ${s.report_reference}` : ""}
+                {s.test_method ? ` Â· ${s.test_method}` : ""}
+                {s.report_reference ? ` Â· Ref: ${s.report_reference}` : ""}
               </p>
             ))}
           </div>
@@ -128,7 +128,7 @@ function SoilPanel({ fieldId }: { fieldId: string }) {
         <button type="submit" className="btn-quiet"
           disabled={add.isPending || Object.values(vals).every((v) => v === "")}>Add test</button>
       </form>
-      {add.error && <p className="err mt-2">{(add.error as Error).message}</p>}
+      {add.error && <Banner kind="error"><p>{(add.error as Error).message}</p><button type="button" className="btn-quiet mt-3" disabled={add.isPending} onClick={() => add.mutate()}>Try again</button></Banner>}
       <p className="hint mt-2">Enter units and methods exactly as shown on the laboratory report. Do not assume a unit.</p>
     </div>
   );
@@ -138,7 +138,7 @@ export default function FarmDetail() {
   const { id = "" } = useParams();
   const nav = useNavigate();
   const qc = useQueryClient();
-  const { data, isLoading, error } = useQuery({ queryKey: ["farm", id], queryFn: () => api<FD>(`/farms/${id}`) });
+  const { data, isLoading, error, refetch } = useQuery({ queryKey: ["farm", id], queryFn: () => api<FD>(`/farms/${id}`) });
   const { register, handleSubmit, reset, formState: { errors } } = useForm<Form>({ resolver: zodResolver(fieldSchema) });
   const addField = useMutation({
     mutationFn: (v: Form) => api("/fields", { json: { farm_id: id, ...v, soil_type: v.soil_type || null, area: v.area ?? null, latitude: v.latitude ?? null, longitude: v.longitude ?? null } }),
@@ -147,27 +147,32 @@ export default function FarmDetail() {
   const del = useMutation({ mutationFn: () => api(`/farms/${id}`, { method: "DELETE" }), onSuccess: () => { qc.invalidateQueries({ queryKey: ["farm", id] }); qc.invalidateQueries({ queryKey: ["farms"] }); qc.invalidateQueries({ queryKey: ["dashboard"] }); nav("/app/farms"); } });
 
   if (isLoading) return <Spinner />;
-  if (error || !data) return <Banner kind="error">{(error as Error | null)?.message ?? "Farm not found."}</Banner>;
+  if (error || !data) return <Banner kind="error"><p>{(error as Error | null)?.message ?? "Farm not found."}</p><button type="button" className="btn-quiet mt-3" onClick={() => void refetch()}>Try again</button></Banner>;
   return (
-    <>
+    <div className="tv-farm-detail-workspace">
       <p className="mb-3 text-sm"><Link className="font-semibold text-forest underline" to="/app/farms">â† All farms</Link></p>
-      <PageHeader title={data.farm_name} subtitle={[data.location, data.area ? `${data.area} ${data.area_unit}` : null].filter(Boolean).join(" · ")}
-        action={<button type="button" aria-busy={del.isPending} disabled={del.isPending} className="btn-quiet !border-danger !text-danger hover:!bg-danger/10" onClick={() => { if (window.confirm(`Delete ${data.farm_name} and all its fields? This cannot be undone.`)) del.mutate(); }}>Delete farm</button>} />
-      <h2 className="mb-3 text-lg font-bold">Fields</h2>
+      <header className="tv-farm-detail-header">
+  <div>
+    <h1>{data.farm_name}</h1>
+    <p>{[data.location, data.area ? `${data.area} ${data.area_unit}` : null].filter(Boolean).join(" · ")}</p>
+  </div>
+  <button type="button" aria-busy={del.isPending} disabled={del.isPending} className="tv-farm-delete-button" onClick={() => { if (window.confirm(`Delete ${data.farm_name} and all its fields? This cannot be undone.`)) del.mutate(); }}>Delete farm</button>
+</header>
+      <h2 className="tv-farm-fields-heading">Fields <span>{data.fields.length}</span></h2>
       {data.fields.length === 0 ? <Empty title="No fields yet">Add a field below. Add coordinates to get a field-specific weather forecast.</Empty> : (
-        <ul className="space-y-8">
+        <ul className="tv-farm-detail-fields">
           {data.fields.map((f) => (
-            <li key={f.id} className="tv-field-card">
+            <li key={f.id} className="tv-field-card tv-field-card-premium">
               <div className="flex flex-wrap items-baseline justify-between gap-2"><span className="font-bold text-forest">{f.field_name}</span>
-                <span className="text-sm text-muted">{[f.area ? `${f.area} area units` : null, f.soil_type, f.latitude != null ? `${f.latitude}, ${f.longitude}` : "no coordinates"].filter(Boolean).join(" · ")}</span></div>
+                <span className="text-sm text-muted">{[f.area ? `${f.area} area units` : null, f.soil_type, f.latitude != null ? `${f.latitude}, ${f.longitude}` : "no coordinates"].filter(Boolean).join(" Â· ")}</span></div>
               <SoilPanel fieldId={f.id} />
             </li>
           ))}
         </ul>
       )}
-      <form onSubmit={handleSubmit((v) => addField.mutate(v))} aria-busy={addField.isPending} className="section-rule mt-10 grid gap-5 sm:grid-cols-2" noValidate>
-        <h2 className="text-lg font-bold sm:col-span-2">Add a field</h2>
-        {addField.error && <div className="sm:col-span-2"><Banner kind="error">{(addField.error as Error).message}</Banner></div>}
+      <form onSubmit={handleSubmit((v) => addField.mutate(v))} aria-busy={addField.isPending} className="tv-add-field-form mt-10 grid gap-5 sm:grid-cols-2" noValidate>
+        <h2 className="tv-add-field-heading sm:col-span-2">Add a field</h2>
+        {addField.error && <div className="sm:col-span-2"><Banner kind="error"><p>{(addField.error as Error).message}</p><button type="button" className="btn-quiet mt-3" disabled={addField.isPending} onClick={() => { const retry = handleSubmit((v) => addField.mutate(v)); void retry(); }}>Try again</button></Banner></div>}
         <TextField label="Field name" {...register("field_name")} error={errors.field_name?.message} />
         <TextField label="Area" type="number" step="any" {...register("area")} error={errors.area?.message as string | undefined} />
         <TextField label="Soil type" placeholder="e.g. loam, clay loam" {...register("soil_type")} />
@@ -177,9 +182,15 @@ export default function FarmDetail() {
         </div>
         <div className="sm:col-span-2"><button type="submit" className="btn" disabled={addField.isPending}>Save field</button></div>
       </form>
-    </>
+    </div>
   );
 }
+
+
+
+
+
+
 
 
 

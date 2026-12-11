@@ -1,4 +1,5 @@
 
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Logo } from "../components/common/Brand";
 
@@ -44,9 +45,9 @@ const CAPABILITIES = [
     category: "05 / CROP HEALTH",
     title: "Disease detection",
     description:
-      "Image-based crop disease analysis is in development and is not yet available for decisions.",
-    status: "IN DEVELOPMENT",
-    symbol: "⌁",
+      "Analyze crop images to identify visible disease patterns using trained AI models.",
+    status: "AVAILABLE",
+    symbol: "◇",
   },
   {
     number: "06",
@@ -55,34 +56,34 @@ const CAPABILITIES = [
     description:
       "Organize farms, fields, soil tests and agricultural activities in one accessible workspace.",
     status: "AVAILABLE",
-    symbol: "▤",
+    symbol: "◧",
   },
 ];
 
 const WORKFLOW = [
   {
     number: "01",
-    tag: "FIELD RECORDS",
-    title: "Know your field",
-    description: "Location, field area and soil information",
+    tag: "FIELD PROFILE",
+    title: "Establish the field baseline",
+    description: "Field location, cultivated area, soil profile and recorded farm information.",
   },
   {
     number: "02",
-    tag: "FIELD ANALYSIS",
-    title: "Understand conditions",
-    description: "Soil readings, rainfall and temperature",
+    tag: "CONDITION ASSESSMENT",
+    title: "Read the growing conditions",
+    description: "Available soil measurements, rainfall patterns and local temperature conditions.",
   },
   {
     number: "03",
-    tag: "CROP INTELLIGENCE",
-    title: "Explore your options",
-    description: "Crop recommendations and supporting factors",
+    tag: "AGRONOMIC INTELLIGENCE",
+    title: "Evaluate crop and field signals",
+    description: "Crop suitability, visible disease indicators and yield outlooks with supporting context.",
   },
   {
     number: "04",
-    tag: "FIELD PLANNING",
-    title: "Plan with context",
-    description: "Weather, yield estimates and fertilizer guidance",
+    tag: "DECISION SUPPORT",
+    title: "Translate insight into field action",
+    description: "Use weather context, nutrient guidance and planning information to assess next steps.",
   },
 ];
 
@@ -130,173 +131,307 @@ function SectionEyebrow({ children }: { children: string }) {
 }
 
 function DashboardPreview() {
-  return (
-    <div className="relative mx-auto w-full max-w-[540px]">
-      <div className="absolute -inset-8 rounded-full bg-[#c4d2a9]/10 blur-3xl" />
+  const [activeStep, setActiveStep] = useState(0);
 
-      <div className="relative overflow-hidden rounded-[22px] border border-white/50 bg-[#f7f7f0] shadow-[0_35px_100px_rgba(0,0,0,0.32)]">
-        <div className="flex items-center justify-between border-b border-[#e2e6dc] px-5 py-5 sm:px-7">
+  const details = [
+    {
+      heading: "Know the field before making a decision.",
+      purpose: "Build a reliable baseline for every field. Its location, size and history give later assessments the context they need.",
+      inputs: ["Field location and district", "Cultivated area and soil type", "Previous crops and yield records", "Irrigation source and farm details"],
+      example: "A 10-acre field in Ahmedpur Sial with sandy soil and tube-well irrigation has different requirements from a smaller clay-soil field using canal water.",
+      outcome: "A documented field profile",
+    },
+    {
+      heading: "Understand what is happening right now.",
+      purpose: "Read the available environmental and soil information to identify changing growing conditions and possible stress.",
+      inputs: ["Available soil moisture and nutrient tests", "Soil pH and salinity, when measured", "Recent and forecast rainfall", "Local day and night temperatures"],
+      example: "Low soil moisture, sustained high temperatures and no recent rainfall can indicate water and heat stress. The assessment should make those conditions visible.",
+      outcome: "A current condition assessment",
+    },
+    {
+      heading: "Turn field signals into agronomic insight.",
+      purpose: "Evaluate crop suitability, visible disease indicators and yield outlooks in the context of the field and its growing conditions.",
+      inputs: ["Crop and seasonal suitability", "Visible disease or pest indicators", "Crop growth and field conditions", "Yield estimates with supporting context"],
+      example: "Yellowing or rust-like symptoms alongside humid conditions may warrant closer inspection for disease. An image-based signal is an indication, not a confirmed diagnosis.",
+      outcome: "Evidence-backed agronomic insights",
+    },
+    {
+      heading: "Make the next field action clearer.",
+      purpose: "Bring the available insights together so farmers and agronomists can assess practical next steps rather than interpret disconnected numbers.",
+      inputs: ["Weather context and planning windows", "Nutrient guidance based on available evidence", "Irrigation and crop-management considerations", "Activities to monitor and review"],
+      example: "If a soil test indicates low nitrogen, nutrient guidance can help assess an appropriate application plan using crop stage, local recommendations and field conditions.",
+      outcome: "Actionable decision support",
+    },
+  ];
+
+  const selected = details[activeStep];
+
+  const stageIcons = ["◎", "◉", "✳", "→"];
+
+  return (
+    <div className="relative mx-auto w-full max-w-[560px]">
+      <div className="absolute -inset-8 rounded-full bg-[#A68A5B]/10 blur-3xl" />
+
+      <div className="relative overflow-hidden rounded-[26px] border border-[#e8e1d2] bg-[#F8F6EF] shadow-[0_28px_80px_rgba(15,35,23,0.22)]">
+        <div className="flex items-center justify-between gap-3 border-b border-[#e8e1d2] px-5 py-5 sm:px-8">
           <div className="flex items-center gap-3">
-            <div className="grid h-10 w-10 place-items-center rounded-xl bg-[#294d35] text-white">
+            <div className="grid h-10 w-10 place-items-center rounded-full bg-[#1A3323] text-[#F8F6EF]">
               <FieldIcon />
             </div>
             <div>
-              <p className="text-[10px] font-bold tracking-[0.19em] text-[#294631]">
+              <p className="text-[10px] font-bold tracking-[0.2em] text-[#1A3323]">
                 TERRAVANT
               </p>
-              <p className="mt-1 text-[9px] tracking-[0.14em] text-[#849080]">
+              <p className="mt-1 text-[9px] tracking-[0.15em] text-[#8B887B]">
                 FIELD INTELLIGENCE
               </p>
             </div>
           </div>
 
-          <span className="rounded-full border border-[#d8e1d1] bg-[#edf2e9] px-3 py-1.5 text-[8px] font-bold tracking-[0.12em] text-[#4c6948]">
+          <span className="shrink-0 rounded-full border border-[#D8C9A9] bg-[#F1EBDD] px-3 py-2 text-[8px] font-bold tracking-[0.14em] text-[#8B7145]">
             WORKFLOW OVERVIEW
           </span>
         </div>
 
-        <div className="px-5 pb-6 pt-7 sm:px-7 sm:pt-8">
+        <div className="px-5 pb-7 pt-8 sm:px-8 sm:pb-8 sm:pt-9">
           <div>
-            <p className="text-[9px] font-bold tracking-[0.2em] text-[#8a9684]">
-              A CONNECTED APPROACH TO AGRICULTURE
+            <p className="text-[9px] font-bold tracking-[0.22em] text-[#A68A5B]">
+              FROM FIELD DATA TO AGRONOMIC INSIGHT
             </p>
-            <h3 className="mt-3 text-[27px] font-semibold leading-tight tracking-[-0.05em] text-[#294631] sm:text-[32px]">
-              From field
+            <h3 className="mt-4 max-w-[440px] font-serif text-[32px] font-normal leading-[1.13] tracking-[-0.035em] text-[#1A3323] sm:text-[38px]">
+              From field conditions
               <br />
-              to decision.
+              to informed action.
             </h3>
-            <p className="mt-3 max-w-sm text-xs leading-6 text-[#788276]">
-              A practical process for turning agricultural information into
-              more informed decisions.
+            <p className="mt-4 max-w-sm text-[12px] leading-6 text-[#77796D]">
+              Explore how field information moves through four connected stages to support better decisions.
             </p>
           </div>
 
-          <div className="mt-7 border-t border-[#e3e7de] pt-3">
+          <div className="mt-8 border-t border-[#E5DFD2] pt-6">
+            <div className="mb-5 flex items-center justify-between">
+              <p className="text-[9px] font-bold tracking-[0.19em] text-[#A68A5B]">
+                THE FIELD INTELLIGENCE PROCESS
+              </p>
+              <p className="text-[10px] font-semibold tabular-nums text-[#1A3323]">
+                {String(activeStep + 1).padStart(2, "0")} / 04
+              </p>
+            </div>
+
             <div className="relative">
-              <div className="absolute bottom-9 left-[17px] top-8 w-px bg-[#d7e0d1]" />
+              <div className="absolute bottom-9 left-[20px] top-9 w-px bg-[#D8CBB1]" />
 
-              {WORKFLOW.map((step) => (
-                <div
-                  key={step.number}
-                  className="relative flex gap-4 py-4"
-                >
-                  <div className="relative z-10 grid h-9 w-9 shrink-0 place-items-center rounded-full border border-[#cedbc5] bg-[#edf2e9] text-[9px] font-bold text-[#4a6747]">
-                    {step.number}
-                  </div>
+              {WORKFLOW.map((step, index) => {
+                const isActive = activeStep === index;
+                const isComplete = activeStep > index;
 
-                  <div className="min-w-0 flex-1 border-b border-[#e8ebe4] pb-4 last:border-0 last:pb-0">
-                    <p className="text-[8px] font-bold tracking-[0.17em] text-[#849477]">
-                      {step.tag}
-                    </p>
-                    <h4 className="mt-1.5 text-sm font-semibold text-[#304b35]">
-                      {step.title}
-                    </h4>
-                    <p className="mt-1 text-[10px] leading-5 text-[#818b7e]">
-                      {step.description}
-                    </p>
-                  </div>
-                </div>
-              ))}
+                return (
+                  <button
+                    key={step.number}
+                    type="button"
+                    onClick={() => setActiveStep(index)}
+                    aria-pressed={isActive}
+                    className={`relative flex w-full gap-4 rounded-xl px-2 py-4 text-left transition-all duration-200 ${
+                      isActive
+                        ? "bg-[#EEEDE3]"
+                        : "hover:bg-[#F1EFE7]"
+                    }`}
+                  >
+                    <span
+                      className={`relative z-10 grid h-[42px] w-[42px] shrink-0 place-items-center rounded-full border-2 text-[19px] transition-all duration-200 ${
+                        isActive
+                          ? "border-[#1A3323] bg-[#1A3323] text-[#F8F6EF] shadow-[0_4px_12px_rgba(26,51,35,0.2)]"
+                          : isComplete
+                            ? "border-[#1A3323] bg-[#1A3323] text-[#E9D9B8]"
+                            : "border-[#D8CBB1] bg-[#F8F6EF] text-[#8C754B]"
+                      }`}
+                    >
+                      {stageIcons[index]}
+                    </span>
+
+                    <span className="min-w-0 flex-1 border-b border-[#E6E0D4] pb-4 last:border-0">
+                      <span className="block text-[9px] font-bold tracking-[0.19em] text-[#A68A5B]">
+                        {step.tag}
+                      </span>
+                      <span className={`mt-2 block text-[14px] font-semibold leading-snug ${
+                        isActive ? "text-[#1A3323]" : "text-[#536353]"
+                      }`}>
+                        {step.title}
+                      </span>
+                      <span className="mt-1.5 block max-w-[390px] text-[11px] leading-5 text-[#858477]">
+                        {step.description}
+                      </span>
+                      <span className={`mt-2 inline-block text-[8px] font-bold tracking-[0.14em] ${
+                        isActive ? "text-[#8B7145]" : "text-[#A49D8D]"
+                      }`}>
+                        {isActive ? "CURRENT STAGE" : "EXPLORE STAGE"} â†’
+                      </span>
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          <div className="mt-5 border-l-[3px] border-[#81966b] bg-[#eaf0e5] px-4 py-4 sm:px-5">
-            <p className="text-[8px] font-bold tracking-[0.19em] text-[#718365]">
+          <div
+            key={activeStep}
+            className="mt-6 rounded-2xl border border-[#E5DFD2] bg-[#FCFAF5] p-5 shadow-[0_8px_24px_rgba(26,51,35,0.045)] sm:p-6"
+          >
+            <p className="text-[9px] font-bold tracking-[0.18em] text-[#A68A5B]">
+              STAGE {WORKFLOW[activeStep].number} / {WORKFLOW[activeStep].tag}
+            </p>
+            <h4 className="mt-3 font-serif text-[22px] font-normal leading-snug text-[#1A3323]">
+              {selected.heading}
+            </h4>
+            <p className="mt-3 text-[12px] leading-6 text-[#77796D]">
+              {selected.purpose}
+            </p>
+
+            <div className="mt-6">
+              <p className="text-[9px] font-bold tracking-[0.17em] text-[#A68A5B]">
+                WHAT THIS STAGE CONSIDERS
+              </p>
+              <ul className="mt-3 grid gap-3">
+                {selected.inputs.map((input) => (
+                  <li key={input} className="flex items-start gap-3 text-[11px] leading-5 text-[#536353]">
+                    <span className="mt-1 text-[10px] text-[#A68A5B]">◆</span>
+                    {input}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="mt-6 rounded-r-lg border-l-2 border-[#A68A5B] bg-[#F1EBDD] px-4 py-4">
+              <p className="text-[9px] font-bold tracking-[0.16em] text-[#8B7145]">
+                ILLUSTRATIVE FIELD EXAMPLE
+              </p>
+              <p className="mt-2 text-[11px] leading-6 text-[#71664E]">
+                {selected.example}
+              </p>
+            </div>
+
+            <div className="mt-5 flex items-center justify-between gap-3 border-t border-[#E8E1D5] pt-4">
+              <span className="text-[9px] font-bold tracking-[0.14em] text-[#999384]">
+                STAGE OUTCOME
+              </span>
+              <span className="text-right text-[10px] font-semibold text-[#1A3323]">
+                {selected.outcome}
+              </span>
+            </div>
+          </div>
+
+          <div className="mt-5 flex items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={() => setActiveStep((current) => Math.max(0, current - 1))}
+              disabled={activeStep === 0}
+              className="rounded-full border border-[#D8CBB1] px-5 py-2.5 text-[9px] font-bold tracking-[0.12em] text-[#536353] transition hover:bg-[#EEEDE3] disabled:cursor-not-allowed disabled:opacity-35"
+            >
+              PREVIOUS
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveStep((current) => (current + 1) % WORKFLOW.length)}
+              className="rounded-full bg-[#1A3323] px-5 py-2.5 text-[9px] font-bold tracking-[0.12em] text-[#F8F6EF] transition hover:bg-[#294B34]"
+            >
+              {activeStep === 3 ? "REVISIT CONDITIONS" : "NEXT STAGE"}
+            </button>
+          </div>
+
+          <div className="mt-6 rounded-xl border border-[#E5DFD2] bg-[#F1EBDD]/70 px-5 py-5">
+            <p className="text-[9px] font-bold tracking-[0.19em] text-[#A68A5B]">
               THE TERRAVANT PRINCIPLE
             </p>
-            <p className="mt-2 text-sm font-semibold leading-6 text-[#304c35]">
-              Understand the conditions behind a recommendation, not just
-              the result.
+            <p className="mt-2 font-serif text-[17px] leading-7 text-[#1A3323]">
+              Every recommendation should have a reason. Every field decision should have evidence.
             </p>
           </div>
+
+          <p className="mt-5 text-center text-[10px] leading-5 text-[#898779]">
+            Product overview only. Actual recommendations depend on available field data and model outputs.
+          </p>
         </div>
 
-        <div className="flex items-center justify-between gap-3 border-t border-[#e1e6dc] bg-[#eff1e9] px-5 py-3 sm:px-7">
-          <p className="text-[9px] leading-5 text-[#818b7d]">
-            Illustrative workflow. Not live farm data or model output.
+        <div className="flex items-center justify-between gap-3 border-t border-[#E5DFD2] bg-[#F1EFE7] px-5 py-4 sm:px-8">
+          <p className="text-[10px] leading-5 text-[#858477]">
+            Four stages. One continuous field intelligence loop.
           </p>
-          <span className="shrink-0 text-[8px] font-bold tracking-[0.13em] text-[#819075]">
+          <span className="shrink-0 text-[9px] font-bold tracking-[0.14em] text-[#A68A5B]">
             TV / 01
           </span>
         </div>
       </div>
-
-      <div className="absolute -bottom-7 -left-3 hidden rounded-lg border border-white/20 bg-[#f5f5ed] px-4 py-3 shadow-xl sm:block lg:-left-9">
-        <p className="text-[8px] font-bold tracking-[0.17em] text-[#839078]">
-          DESIGNED AROUND
-        </p>
-        <p className="mt-1 text-xs font-semibold text-[#304b35]">
-          The realities of the field.
-        </p>
-      </div>
     </div>
   );
-}
-
-function CapabilityCard({
+}function CapabilityCard({
   item,
+  isLast,
 }: {
   item: (typeof CAPABILITIES)[number];
+  isLast: boolean;
 }) {
   const available = item.status === "AVAILABLE";
 
   return (
-    <article className="group relative flex min-h-[280px] flex-col overflow-hidden bg-[#f7f7f0] p-7 transition-colors duration-300 hover:bg-white sm:p-8">
-      <div className="flex items-start justify-between">
-        <span className="text-[9px] font-bold tracking-[0.17em] text-[#899582]">
-          {item.category}
-        </span>
+    <article className="group relative grid grid-cols-[56px_minmax(0,1fr)] gap-5 border-b border-[#e9e4d8] px-3 py-6 transition-colors duration-300 last:border-b-0 hover:bg-[#f8f6ef] sm:grid-cols-[72px_minmax(0,1fr)] sm:gap-7 sm:px-5 sm:py-8">
+      {!isLast && (
+        <span className="absolute bottom-0 left-[27px] top-[58px] w-px bg-[#d9d2c1] sm:left-[35px]" />
+      )}
 
-        <span
-          className={`rounded-full px-2.5 py-1 text-[8px] font-bold tracking-[0.1em] ${
-            available
-              ? "bg-[#e8eee3] text-[#52704c]"
-              : "bg-[#f1eadb] text-[#927445]"
-          }`}
-        >
-          {item.status}
-        </span>
-      </div>
-
-      <div className="mt-9 flex items-center justify-between">
-        <span className="text-2xl font-light text-[#849875]">
+      <div className="relative z-10 flex justify-center">
+        <span className="flex h-12 w-12 items-center justify-center rounded-full border border-[#d9dfd1] bg-[#edf0e7] text-xl text-[#1A3323] shadow-sm transition-all duration-300 group-hover:border-[#A68A5B] group-hover:bg-[#1A3323] group-hover:text-[#e5d7b8] sm:h-14 sm:w-14">
           {item.symbol}
         </span>
-        <span className="text-[10px] font-semibold tracking-widest text-[#a0aa98]">
-          {item.number}
-        </span>
       </div>
 
-      <h3 className="mt-5 text-xl font-semibold tracking-[-0.025em] text-[#294631]">
-        {item.title}
-      </h3>
+      <div className="min-w-0">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#A68A5B] sm:text-[10px]">
+            {item.category}
+          </span>
 
-      <p className="mt-3 text-[13px] leading-6 text-[#758073]">
-        {item.description}
-      </p>
+          <span
+            className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[8px] font-bold tracking-[0.13em] ${
+              available
+                ? "bg-[#e9efe5] text-[#426343]"
+                : "bg-[#f2eadc] text-[#927445]"
+            }`}
+          >
+            <span className={`h-1.5 w-1.5 rounded-full ${available ? "bg-[#66845c]" : "bg-[#b18c51]"}`} />
+            {item.status}
+          </span>
+        </div>
 
-      <div className="mt-auto flex items-center justify-between pt-7">
-        <span className="text-[8px] font-bold tracking-[0.15em] text-[#9aa392]">
+        <div className="mt-3 flex items-baseline gap-3">
+          <span className="text-[10px] font-semibold tracking-[0.12em] text-[#a9a18e]">
+            {item.number}
+          </span>
+          <h3 className="font-serif text-2xl font-medium tracking-[-0.025em] text-[#1A3323] transition-colors duration-300 group-hover:text-[#71804f] sm:text-[28px]">
+            {item.title}
+          </h3>
+        </div>
+
+        <p className="mt-3 max-w-2xl text-[13px] leading-7 text-[#74796d] sm:text-sm">
+          {item.description}
+        </p>
+
+        <div className="mt-4 flex items-center gap-2 text-[8px] font-bold tracking-[0.17em] text-[#a39b88]">
+          <span className="h-px w-5 bg-[#A68A5B]/60 transition-all duration-300 group-hover:w-9" />
           TERRAVANT / FIELD SYSTEMS
-        </span>
-        <span className="w-5 text-[#718567] transition-transform duration-300 group-hover:translate-x-1">
-          <ArrowIcon />
-        </span>
+        </div>
       </div>
-
-      <div className="absolute bottom-0 left-0 h-[2px] w-0 bg-[#82966d] transition-all duration-300 group-hover:w-full" />
     </article>
   );
 }
 
 export default function Landing() {
   return (
-    <main className="min-h-screen overflow-hidden bg-[#f5f5ed] text-[#243b2c]">
+    <main className="tv-landing min-h-screen overflow-hidden bg-[#f5f5ed] text-[#243b2c]">
       {/* Navigation */}
       <header className="relative z-20 border-b border-[#dce2d5] bg-[#f5f5ed]">
         <div className="mx-auto flex max-w-[1440px] items-center justify-between px-5 py-4 sm:px-10 lg:px-16">
           <Link to="/" aria-label="TERRAVANT home">
-            <Logo />
+            <Logo size={32} />
           </Link>
 
           <nav className="flex items-center gap-3 text-sm font-semibold">
@@ -312,7 +447,7 @@ export default function Landing() {
               className="inline-flex items-center gap-2 rounded-md bg-[#294d35] px-4 py-3 text-xs font-bold text-white transition-colors hover:bg-[#3b6546] sm:px-5"
             >
               Get started
-              <span>↗</span>
+              <span className="text-base leading-none">→</span>
             </Link>
           </nav>
         </div>
@@ -321,7 +456,7 @@ export default function Landing() {
       {/* Hero */}
       <section className="relative isolate overflow-hidden bg-[#173522] text-white">
         <img
-          src="https://info.jetpress.com/hs-fs/hubfs/shutterstock_1494272252.jpg?height=1334&name=shutterstock_1494272252.jpg&width=2000"
+          src="/images/Golden-Haze%20Farmland%20at%20Sunrise.png"
           alt="Agricultural machinery working through a cultivated field"
           className="absolute inset-0 -z-20 h-full w-full object-cover object-center"
           fetchPriority="high"
@@ -330,7 +465,7 @@ export default function Landing() {
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#10291b]/95 via-[#173522]/80 to-[#173522]/25" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#10291b]/75 via-transparent to-[#10291b]/15" />
 
-        <div className="relative mx-auto grid min-h-[720px] max-w-[1440px] items-center gap-16 px-5 py-20 sm:px-10 lg:min-h-[790px] lg:grid-cols-[1.05fr_0.95fr] lg:px-16 lg:py-24">
+        <div className="relative mx-auto grid min-h-[620px] max-w-[1440px] items-start gap-16 px-5 py-24 sm:px-10 lg:min-h-[700px] lg:grid-cols-[1.05fr_0.95fr] lg:px-16 lg:py-28">
           <div className="max-w-[680px]">
             <div className="mb-9 flex items-center gap-3">
               <span className="h-px w-10 bg-[#b6c99c]" />
@@ -449,33 +584,67 @@ export default function Landing() {
       </section>
 
       {/* Platform capabilities */}
-      <section className="border-y border-[#dfe4d9] bg-[#ecefe5]">
-        <div className="mx-auto max-w-[1440px] px-5 py-24 sm:px-10 lg:px-16 lg:py-32">
-          <div className="flex flex-wrap items-end justify-between gap-8">
+      <section className="relative isolate overflow-hidden border-y border-[#263e2d] bg-[#1A3323]" style={{ backgroundImage: "linear-gradient(115deg, rgba(18,43,28,0.91), rgba(18,43,28,0.78)), url(\"/images/Fun%20BG/Golden%20Light%20on%20Cotton%20Bolls.png\")", backgroundSize: "cover", backgroundPosition: "center" }}>
+        <div className="mx-auto max-w-[1240px] px-5 py-24 sm:px-10 lg:px-16 lg:py-32">
+          <div className="mb-12 flex flex-wrap items-end justify-between gap-7 sm:mb-16">
             <div>
-              <SectionEyebrow>THE PLATFORM</SectionEyebrow>
-              <h2 className="mt-6 max-w-xl text-3xl font-semibold leading-tight tracking-[-0.045em] sm:text-4xl lg:text-[48px]">
-                Intelligence across your operation.
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 backdrop-blur-sm px-4 py-2">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#A68A5B]" />
+                <span className="text-[9px] font-bold tracking-[0.19em] text-[#e5d9bd]">
+                  THE TERRAVANT PLATFORM
+                </span>
+              </div>
+
+              <h2 className="mt-7 max-w-2xl font-serif text-4xl font-medium leading-[1.12] tracking-[-0.04em] text-[#f7f4e9] sm:text-5xl lg:text-[58px]">
+                Intelligence across
+                <span className="block italic text-[#d7bd83]">
+                  your operation.
+                </span>
               </h2>
             </div>
 
-            <p className="max-w-sm text-sm leading-7 text-[#788276]">
-              A growing set of practical tools for understanding and
-              managing agricultural operations.
+            <div className="max-w-sm lg:pb-2">
+              <p className="text-sm leading-7 text-white/75">
+                A growing set of practical tools for understanding and
+                managing agricultural operations.
+              </p>
+              <div className="mt-5 flex items-center gap-3">
+                <span className="h-px w-8 bg-[#A68A5B]" />
+                <span className="text-[9px] font-bold tracking-[0.17em] text-[#d7bd83]">
+                  SIX CONNECTED CAPABILITIES
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="overflow-hidden rounded-[24px] border border-[#e5e0d4] bg-[#fcfbf7] p-3 shadow-[0_18px_55px_rgba(38,53,35,0.07)] sm:p-6 lg:p-8">
+            <div className="mb-2 flex items-center justify-between border-b border-[#e9e4d8] px-3 pb-5 sm:px-5">
+              <span className="text-[9px] font-bold tracking-[0.19em] text-[#d7bd83]">
+                FIELD INTELLIGENCE SYSTEM
+              </span>
+              <span className="text-[9px] font-semibold tracking-[0.12em] text-white/60">
+                01 — 06
+              </span>
+            </div>
+
+            <div>
+              {CAPABILITIES.map((item, index) => (
+                <CapabilityCard
+                  key={item.number}
+                  item={item}
+                  isLast={index === CAPABILITIES.length - 1}
+                />
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-8 flex items-start gap-4 border-l-2 border-[#A68A5B] pl-5">
+            <p className="max-w-3xl text-[11px] leading-6 text-white/65">
+              Availability reflects the current development state of each
+              capability. Model estimates should be interpreted with their
+              limitations.
             </p>
           </div>
-
-          <div className="mt-16 grid gap-px overflow-hidden border border-[#d9e0d3] bg-[#d9e0d3] sm:grid-cols-2 lg:grid-cols-3">
-            {CAPABILITIES.map((item) => (
-              <CapabilityCard key={item.number} item={item} />
-            ))}
-          </div>
-
-          <p className="mt-5 text-[9px] leading-5 text-[#899386]">
-            Availability reflects the current development state of each
-            capability. Model estimates should be interpreted with their
-            limitations.
-          </p>
         </div>
       </section>
 
@@ -629,10 +798,7 @@ export default function Landing() {
       <footer className="border-t border-[#dce2d5] bg-[#f5f5ed]">
         <div className="mx-auto grid max-w-[1440px] gap-8 px-5 py-10 sm:px-10 md:grid-cols-[1fr_auto] md:items-center lg:px-16">
           <div>
-            <Logo />
-            <p className="mt-3 text-[9px] font-semibold tracking-[0.2em] text-[#859080]">
-              INTELLIGENCE THAT GROWS.
-            </p>
+            <Logo variant="primary" size={48} />
           </div>
 
           <div className="flex flex-wrap gap-6 text-xs font-semibold text-[#60715e]">
@@ -648,7 +814,7 @@ export default function Landing() {
         <div className="border-t border-[#e1e5dc]">
           <div className="mx-auto flex max-w-[1440px] flex-col gap-3 px-5 py-5 text-[10px] text-[#899386] sm:px-10 md:flex-row md:items-center md:justify-between lg:px-16">
             <p>
-              © {new Date().getFullYear()} TERRAVANT. All rights reserved.
+              $copyright {new Date().getFullYear()} TERRAVANT. All rights reserved.
             </p>
 
             <p className="font-semibold tracking-wide text-[#60715e]">
@@ -666,3 +832,7 @@ export default function Landing() {
     </main>
   );
 }
+
+
+
+

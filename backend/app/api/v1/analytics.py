@@ -1,8 +1,10 @@
 import csv
 import io
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from fastapi.responses import StreamingResponse
+from datetime import datetime, timedelta, timezone
+
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -41,8 +43,19 @@ def dashboard(user: User = Depends(get_current_user), db: Session = Depends(get_
         q = select(model).order_by(model.created_at.desc()).limit(5)
         if uf is None:
             q = q.where(model.user_id == user.id)
-        return [{"type": label, "id": r.id, "summary": text(r), "created_at": r.created_at} for r in db.scalars(q)]
-
+        rows = []
+        for r in db.scalars(q):
+            field = db.get(Field, r.field_id) if r.field_id else None
+            rows.append({
+                "type": label,
+                "id": r.id,
+                "summary": text(r),
+                "created_at": r.created_at,
+                "confidence": float(r.confidence) if hasattr(r, "confidence") and r.confidence is not None else None,
+                "field_id": r.field_id,
+                "field_name": field.field_name if field else None,
+            })
+        return rows
     recents = (
         recent(CropPrediction, "crop", lambda r: f"{r.predicted_crop} ({float(r.confidence):.0%})")
         + recent(DiseasePrediction, "disease", lambda r: "Uncertain" if r.is_uncertain else r.predicted_class)
@@ -56,6 +69,38 @@ def dashboard(user: User = Depends(get_current_user), db: Session = Depends(get_
         "recent_predictions": recents[:8], "unread_notifications": unread,
     }
 
+
+@router.get("/trends")
+def prediction_trends(
+    days: int = Query(30, ge=7, le=90),
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    start = datetime.now(timezone.utc) - timedelta(days=days)
+    buckets = {
+        (start.date() + timedelta(days=i)).isoformat(): {
+            "date": (start.date() + timedelta(days=i)).isoformat(),
+            "crop": 0, "disease": 0, "yield": 0,
+        }
+        for i in range(days + 1)
+    }
+    for label, model in (
+        ("crop", CropPrediction),
+        ("disease", DiseasePrediction),
+        ("yield", YieldPrediction),
+    ):
+        q = (
+            select(func.date(model.created_at), func.count(model.id))
+            .where(model.created_at >= start)
+            .group_by(func.date(model.created_at))
+        )
+        if not is_admin(user):
+            q = q.where(model.user_id == user.id)
+        for day_value, count in db.execute(q):
+            key = day_value.isoformat() if hasattr(day_value, "isoformat") else str(day_value)
+            if key in buckets:
+                buckets[key][label] = count
+    return {"days": days, "series": list(buckets.values())}
 
 @router.get("/farms")
 def farm_analytics(user: User = Depends(get_current_user), db: Session = Depends(get_db)):

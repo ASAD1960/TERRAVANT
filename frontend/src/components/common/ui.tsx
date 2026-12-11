@@ -13,18 +13,17 @@ export function PageHeader({ title, subtitle, action }: { title: string; subtitl
 }
 
 export function Banner({ kind = "info", children }: { kind?: "info" | "warn" | "error"; children: ReactNode }) {
-  const tone = kind === "error" ? "border-danger bg-danger/10 text-danger" : kind === "warn" ? "border-amber bg-amber/15 text-charcoal" : "border-leaf bg-soft text-forest";
-  return <div role={kind === "error" ? "alert" : "status"} className={`rounded-md border-l-4 px-4 py-3 text-sm ${tone}`}>{children}</div>;
+  const tone = kind === "error" ? "tv-state-error border-danger/30 bg-danger/5 text-danger" : kind === "warn" ? "tv-state-warning border-amber/30 bg-amber/10 text-charcoal" : "tv-state-info border-leaf/30 bg-soft text-forest";
+  return <div role={kind === "error" ? "alert" : "status"} aria-live={kind === "error" ? "assertive" : "polite"} className={`tv-state-banner flex items-start gap-3 rounded-xl border px-4 py-3 text-sm ${tone}`}><span className="tv-state-mark" aria-hidden="true">{kind === "error" ? "!" : kind === "warn" ? "!" : "i"}</span><div className="min-w-0">{children}</div></div>;
 }
 
 export function Spinner({ label = "Loading" }: { label?: string }) {
-  return <div role="status" aria-live="polite" className="py-10 text-center text-sm text-muted">{label}…</div>;
+  return <div role="status" aria-live="polite" className="tv-loading-state flex flex-col items-center justify-center gap-3 py-12 text-center text-sm text-muted"><span className="tv-loading-spinner" aria-hidden="true" /><span>{label}...</span></div>;
 }
 
 export function Empty({ title, children }: { title: string; children?: ReactNode }) {
-  return <div className="rounded-md border border-dashed border-forest/30 px-6 py-10 text-center"><p className="font-semibold">{title}</p>{children && <div className="mt-2 text-sm text-muted">{children}</div>}</div>;
+  return <div className="tv-empty-state flex flex-col items-center rounded-xl border border-dashed border-forest/25 bg-white px-6 py-12 text-center"><span className="tv-empty-mark" aria-hidden="true">-</span><p className="font-semibold text-forest">{title}</p>{children && <div className="mt-2 max-w-lg text-sm leading-relaxed text-muted">{children}</div>}</div>;
 }
-
 interface FieldProps extends InputHTMLAttributes<HTMLInputElement> { label: string; error?: string; hint?: string }
 export const TextField = forwardRef<HTMLInputElement, FieldProps>(function TextField({ label, error, hint, id, ...rest }, ref) {
   const fid = id ?? `f-${label.replace(/\W+/g, "-").toLowerCase()}`;

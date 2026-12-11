@@ -1,306 +1,360 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
-  Bar,
-  BarChart,
+  Area,
+  AreaChart,
   CartesianGrid,
-  Cell,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
-import { Banner, Spinner } from "../../components/common/ui";
-import { useAuth } from "../../hooks/useAuth";
+import { useFields } from "../../hooks/queries";
 import { api } from "../../services/api";
-import type { Dashboard as DashboardData } from "../../types";
-import { dateShort, num, titleCase } from "../../utils/format";
+import type { WeatherForecast } from "../../types";
+import { num } from "../../utils/format";
+
+interface TrendData {
+  days: number;
+  series: { date: string; crop: number; disease: number; yield: number }[];
+}
+
+function forecastDay(date: string) {
+  return new Date(`${date}T12:00:00`).toLocaleDateString("en", {
+    weekday: "short",
+    day: "numeric",
+  });
+}
 
 export default function Dashboard() {
-  const { user } = useAuth();
+  const [days, setDays] = useState(30);
+  const [selectedFieldId, setSelectedFieldId] = useState("");
+  const fields = useFields();
 
-  const {
-    data,
-    isLoading,
-    error,
-  } = useQuery<DashboardData>({
-    queryKey: ["dashboard"],
-    queryFn: () => api<DashboardData>("/analytics/dashboard"),
+  const trends = useQuery<TrendData>({
+    queryKey: ["dashboard-trends", days],
+    queryFn: () => api<TrendData>(`/analytics/trends?days=${days}`),
   });
 
-  const report = useMutation<Blob, Error>({
-    mutationFn: () => api<Blob>("/analytics/reports", { blob: true }),
-    onSuccess: (file) => {
-      const url = URL.createObjectURL(file);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = "terravant_farms.csv";
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    },
-  });
-
-  if (isLoading) return <Spinner />;
-
-  if (error || !data) {
-    return (
-      <Banner kind="error">
-        {error?.message ?? "Could not load your overview."}
-      </Banner>
-    );
-  }
-
-  const counts = [
-    { name: "Crop", value: data.prediction_counts.crop },
-    { name: "Disease", value: data.prediction_counts.disease },
-    { name: "Yield", value: data.prediction_counts.yield },
-  ];
-
-  const totalPredictions = counts.reduce(
-    (total, item) => total + item.value,
-    0,
+  const mappedFields = (fields.data ?? []).filter(
+    (field) => field.latitude != null && field.longitude != null,
   );
+  const weatherField =
+    mappedFields.find((field) => field.id === selectedFieldId) ??
+    mappedFields[0];
 
-  const firstName = user?.full_name?.split(" ")[0] ?? "there";
+  const weatherQuery = weatherField
+    ? `?field_id=${weatherField.id}`
+    : "";
 
-  const stats = [
-    {
-      label: "Registered farms",
-      value: String(data.total_farms),
-      detail: "Your farm locations",
-      number: "01",
-    },
-    {
-      label: "Registered fields",
-      value: String(data.total_fields),
-      detail: "Fields across your registered farms",
-      number: "02",
-    },
-    {
-      label: "Total farm area",
-      value: `${num(data.total_area, 1)} ${data.area_unit}`,
-      detail: `Combined area in ${data.area_unit}s`,
-      number: "03",
-    },
-    {
-      label: "Prediction records",
-      value: String(totalPredictions),
-      detail: "Saved crop, disease and yield records",
-      number: "04",
-    },
-  ];
+  const weather = useQuery<WeatherForecast>({
+    queryKey: ["dashboard-weather", weatherField?.id ?? "default"],
+    queryFn: () => api<WeatherForecast>(`/weather/forecast${weatherQuery}`),
+    enabled: fields.data !== undefined,
+    retry: false,
+  });
+
+  const trendRows = (trends.data?.series ?? []).map((item) => ({
+    ...item,
+    total: item.crop + item.disease + item.yield,
+  }));
+
+  const current = weather.data?.current;
+  const forecast = weather.data?.forecast ?? [];
 
   return (
-    <div className="tv-dashboard">
-      <header className="tv-dashboard-header">
+    <div className="tv-dashboard tv-dashboard-v2">
+      <header className="tv-dashboard-header tv-dashboard-editorial-header">
         <div>
-          <p className="tv-dashboard-eyebrow">
-            FIELD INTELLIGENCE <span>/</span> OVERVIEW
-          </p>
-          <h1>
-            Good day, <span>{firstName}.</span>
-          </h1>
-          <p className="tv-dashboard-description">
-            A clear view of your agricultural operations and decision activity.
+          <p className="tv-dashboard-eyebrow">FARM INTELLIGENCE</p>
+          <h1>Farm overview</h1>
+          <p className="tv-dashboard-header-description">
+            Weather conditions and recent decision activity across your operation.
           </p>
         </div>
-
-        {data.total_farms > 0 && (
-          <button type="button" aria-busy={report.isPending} className="tv-dashboard-export"
-            disabled={report.isPending}
-            onClick={() => report.mutate()}
-          >
-            <span>
-              {report.isPending ? "Preparing report..." : "Export farm report"}
-            </span>
-            <span aria-hidden="true">&#8599;</span>
-          </button>
-        )}
+        <Link to="/app/farms" className="tv-dashboard-manage-link">
+          Manage farms <span aria-hidden="true">â†’</span>
+        </Link>
       </header>
-
-      {report.error && (
-        <div className="mb-5">
-          <Banner kind="error">{report.error.message}</Banner>
-        </div>
-      )}
-
-      <section
-        className="tv-dashboard-metrics"
-        aria-label="Farm statistics"
-      >
-        {stats.map((stat) => (
-          <article className="tv-dashboard-metric" key={stat.number}>
-            <div className="tv-dashboard-metric-top">
-              <span>{stat.label}</span>
-              <span>{stat.number}</span>
-            </div>
-            <div className="tv-dashboard-metric-value">{stat.value}</div>
-            <p>{stat.detail}</p>
-          </article>
-        ))}
-      </section>
-
-      {data.total_farms === 0 && (
-        <section className="tv-dashboard-onboarding">
-          <div className="tv-dashboard-onboarding-mark">01</div>
-          <div>
-            <p className="tv-dashboard-eyebrow">YOUR FIRST STEP</p>
-            <h2>Start with your land.</h2>
-            <p>
-              Register your first farm, add its fields and begin building your
-              agricultural workspace.
-            </p>
-            <Link to="/app/farms" className="tv-dashboard-text-link">
-              Register your first farm <span>&#8599;</span>
-            </Link>
-          </div>
-          <div className="tv-dashboard-field-art" aria-hidden="true">
-            <span />
-            <span />
-            <span />
-            <span />
-            <span />
-          </div>
-        </section>
-      )}
-
-      <div className="tv-dashboard-grid">
-        <section className="tv-dashboard-panel">
-          <div className="tv-dashboard-panel-heading">
-            <div>
-              <p className="tv-dashboard-eyebrow">ACTIVITY LOG</p>
-              <h2>Recent predictions</h2>
-            </div>
-            <span className="tv-dashboard-panel-index">01 / 02</span>
-          </div>
-
-          {data.recent_predictions.length === 0 ? (
-            <div className="tv-dashboard-empty">
-              <span className="tv-dashboard-empty-mark">&#8212;</span>
-              <h3>No prediction activity yet</h3>
-              <p>
-                Your recent crop, disease and yield predictions will appear here.
-              </p>
-              <Link to="/app/crops" className="tv-dashboard-text-link">
-                Explore crop recommendations <span>&#8599;</span>
-              </Link>
-            </div>
-          ) : (
-            <ul className="tv-dashboard-activity">
-              {data.recent_predictions.map((prediction, index) => (
-                <li key={prediction.id}>
-                  <span className="tv-dashboard-activity-index">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <div className="tv-dashboard-activity-content">
-                    <span className="tv-dashboard-activity-type">
-                      {titleCase(prediction.type)}
-                    </span>
-                    <p>{prediction.summary}</p>
-                  </div>
-                  <time dateTime={prediction.created_at}>
-                    {dateShort(prediction.created_at)}
-                  </time>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-
-        <section className="tv-dashboard-panel">
-          <div className="tv-dashboard-panel-heading">
-            <div>
-              <p className="tv-dashboard-eyebrow">PREDICTION DISTRIBUTION</p>
-              <h2>Prediction activity</h2>
-            </div>
-            <span className="tv-dashboard-panel-index">02 / 02</span>
-          </div>
-
-          <div className="tv-dashboard-chart">
-            {totalPredictions === 0 ? (
-              <div className="tv-dashboard-chart-empty">
-                <strong>No prediction data yet</strong>
-                <p>
-                  Prediction types will appear here after your first saved
-                  prediction.
+      <div className="tv-dashboard-v2-grid">
+        <section className="tv-dashboard-panel tv-dashboard-v2-panel tv-dashboard-weather-panel">
+          <div className="tv-weather-hero">
+            <div className="tv-weather-hero-top">
+              <div>
+                <p className="tv-weather-kicker"><span className="tv-weather-kicker-icon" aria-hidden="true"><img src="/images/Field%20weather%20icon/weather-rain-cloud.png" alt="" /></span> <span>FIELD WEATHER</span></p>
+                <h2 className="tv-weather-location-title">{weatherField?.field_name ?? "Sahiwal, Punjab"}</h2>
+                <p className="tv-weather-location">
+                  {weatherField
+                    ? "Forecast for your selected field"
+                    : "Default weather location"}
                 </p>
               </div>
-            ) : (
-              <div
-                role="img"
-                aria-label={`Predictions by type: ${counts
-                  .map((item) => `${item.name} ${item.value}`)
-                  .join(", ")}`}
-                style={{ width: "100%", height: "100%" }}
-              >
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart
-                    data={counts}
-                    margin={{ top: 12, right: 8, left: -18, bottom: 0 }}
-                  >
-                    <CartesianGrid
-                      strokeDasharray="3 5"
-                      stroke="#dfe5dc"
-                      vertical={false}
-                    />
-                    <XAxis
-                      dataKey="name"
-                      axisLine={false}
-                      tickLine={false}
-                      tick={{ fill: "#737d70", fontSize: 12 }}
-                      dy={10}
-                    />
-                    <YAxis
-                      allowDecimals={false}
-                      axisLine={false}
-                      tickLine={false}
-                      tick={{ fill: "#737d70", fontSize: 11 }}
-                    />
-                    <Tooltip
-                      cursor={{ fill: "#edf1e9" }}
-                      contentStyle={{
-                        border: "1px solid #dfe5dc",
-                        borderRadius: "8px",
-                        fontSize: "12px",
-                      }}
-                    />
-                    <Bar
-                      dataKey="value"
-                      radius={[6, 6, 0, 0]}
-                      maxBarSize={48}
-                    >
-                      {counts.map((item) => (
-                        <Cell
-                          key={item.name}
-                          fill={
-                            item.name === "Crop"
-                              ? "#6b9b59"
-                              : item.name === "Disease"
-                                ? "#d18a55"
-                                : "#568caa"
-                          }
-                        />
-                      ))}
-                    </Bar>
-                  </BarChart>
-                </ResponsiveContainer>
+              <div className="tv-weather-location-control">
+                <label htmlFor="dashboard-weather-field">LOCATION</label>
+                <select
+                  id="dashboard-weather-field"
+                  value={weatherField?.id ?? ""}
+                  onChange={(event) => setSelectedFieldId(event.target.value)}
+                >
+                  {!mappedFields.length && (
+                    <option value="">Sahiwal, Punjab</option>
+                  )}
+                  {mappedFields.map((field) => (
+                    <option key={field.id} value={field.id}>
+                      {field.field_name}
+                    </option>
+                  ))}
+                </select>
               </div>
+            </div>
+
+            {weather.isLoading ? (
+              <div className="tv-weather-loading">Loading local weather...</div>
+            ) : weather.error || !weather.data ? (
+              <div className="tv-weather-error">
+                <strong>Weather is temporarily unavailable.</strong>
+                <button
+                  type="button"
+                  onClick={() => void weather.refetch()}
+                >
+                  Try again
+                </button>
+              </div>
+            ) : (
+              <>
+                <div className="tv-weather-current">
+                  <div>
+                    <div className="tv-weather-current-illustration" aria-hidden="true"><img src="/images/Field%20weather%20icon/weather-partly-cloudy-bright.png" alt="" /></div>
+                    <p className="tv-weather-kicker">CURRENT TEMPERATURE</p>
+                    <div className="tv-weather-temperature">
+                      {num(current?.temperature_c)}
+                      <span>°C</span>
+                    </div>
+                    <p className="tv-weather-current-caption">
+                      Current field conditions
+                    </p>
+                  </div>
+
+                </div>
+
+                <div className="tv-weather-metrics">
+                  <div className="tv-weather-metric-card">
+                    <span className="tv-weather-metric-icon" aria-hidden="true"><img src="/images/Field%20weather%20icon/weather-humidity.png" alt="" /></span>
+                    <span>Humidity</span>
+                    <strong>{num(current?.humidity_pct, 0)}%</strong>
+                  </div>
+                  <div className="tv-weather-metric-card">
+                    <span className="tv-weather-metric-icon" aria-hidden="true"><img src="/images/Field%20weather%20icon/weather-wind.png" alt="" /></span>
+                    <span>Wind speed</span>
+                    <strong>{num(current?.wind_kmh, 0)} <small>km/h</small></strong>
+                  </div>
+                  <div className="tv-weather-metric-card">
+                    <span className="tv-weather-metric-icon" aria-hidden="true"><img src="/images/Field%20weather%20icon/weather-rain.png" alt="" /></span>
+                    <span>Rain right now</span>
+                    <strong>{num(current?.precipitation_mm)} <small>mm</small></strong>
+                  </div>
+                </div>
+              </>
             )}
           </div>
 
-          <div className="tv-dashboard-chart-footer">
-            <span>Total prediction records</span>
-            <strong>{totalPredictions}</strong>
+          {weather.data && !weather.error && (
+            <>
+              <div className="tv-weather-forecast-heading">
+                <div>
+                  <p className="tv-dashboard-eyebrow">UPCOMING CONDITIONS</p>
+                  <h3>7-day forecast</h3>
+                </div>
+                <Link to="/app/weather" className="tv-dashboard-text-link">
+                  Full weather report â†’
+                </Link>
+              </div>
+
+              <div className="tv-weather-forecast-grid">
+                {forecast.map((day, index) => (
+                  <div className={`tv-weather-day ${index === 0 ? "is-today" : ""}`} key={day.date}>
+                    <span className="tv-weather-day-name">
+                      {index === 0 ? "Today" : forecastDay(day.date)}
+                    </span>
+                    <span className="tv-weather-day-symbol">
+                      {day.rain_mm > 0 ? <img src="/images/Field%20weather%20icon/weather-rain-cloud.png" alt="" /> : <img src="/images/Field%20weather%20icon/weather-sunny.png" alt="" />}
+                    </span>
+                    <strong>{num(day.t_max, 0)}°</strong>
+                    <span className="tv-weather-day-low">{num(day.t_min, 0)}°</span>
+                    <span className="tv-weather-rain">
+                      {day.rain_prob_pct == null ? "â€”" : `${day.rain_prob_pct}%`}
+                      <small> rain</small>
+                    </span>
+                    <span className="tv-weather-rain-mm">
+                      {num(day.rain_mm)} mm
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              {weather.data.advisories.length > 0 && (
+                <div className="tv-weather-advisories">
+                  <div>
+                    <p className="tv-dashboard-eyebrow">FIELD ALERTS</p>
+                    <h3>Weather advisories</h3>
+                  </div>
+                  {weather.data.advisories.map((advisory) => (
+                    <p key={advisory}>{advisory}</p>
+                  ))}
+                </div>
+              )}
+
+              <p className="tv-dashboard-weather-source">
+                Source: {weather.data.source}
+                {weather.data.stale ? " Â· Showing saved data" : ""}
+              </p>
+            </>
+          )}
+        </section>
+
+        <section className="tv-dashboard-panel tv-dashboard-v2-panel tv-dashboard-trend-panel">
+          <div className="tv-dashboard-panel-heading">
+            <div>
+              <p className="tv-dashboard-eyebrow">HISTORICAL RECORDS</p>
+              <h2>Prediction activity</h2>
+            </div>
+            <div className="tv-dashboard-range-control" aria-label="Trend period">
+              {[7, 30, 90].map((range) => (
+                <button
+                  type="button"
+                  key={range}
+                  className={days === range ? "active" : ""}
+                  aria-pressed={days === range}
+                  onClick={() => setDays(range)}
+                >
+                  {range}D
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {!trends.isLoading && !trends.error && trendRows.some((item) => item.total > 0) && (
+            <div className="tv-trend-summary">
+              <div className="crop">
+                <span><img src="/images/ICON/crop-sprout-3d.png" alt="" /> Crop predictions</span>
+                <strong>{trendRows.reduce((sum, item) => sum + item.crop, 0)}</strong>
+              </div>
+              <div className="disease">
+                <span><img src="/images/ICON/disease-leaf-3d.png" alt="" /> Disease checks</span>
+                <strong>{trendRows.reduce((sum, item) => sum + item.disease, 0)}</strong>
+              </div>
+              <div className="yield">
+                <span><img src="/images/ICON/yield-harvest-3d.png" alt="" /> Yield predictions</span>
+                <strong>{trendRows.reduce((sum, item) => sum + item.yield, 0)}</strong>
+              </div>
+            </div>
+          )}
+          {trends.isLoading ? (
+            <div className="tv-dashboard-weather-loading">Loading activity...</div>
+          ) : trends.error ? (
+            <div className="tv-dashboard-empty">
+              <p>Trend data could not be loaded.</p>
+              <button
+                type="button"
+                className="tv-dashboard-text-link"
+                onClick={() => void trends.refetch()}
+              >
+                Try again
+              </button>
+            </div>
+          ) : trendRows.every((item) => item.total === 0) ? (
+            <div className="tv-dashboard-chart-empty">
+              <strong>No prediction activity in this period</strong>
+              <p>Saved prediction records will appear here over time.</p>
+            </div>
+          ) : (
+            <div
+              className="tv-dashboard-trend-chart"
+              role="img"
+              aria-label={`Daily crop, disease and yield prediction counts over ${days} days`}
+            >
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={trendRows} margin={{ top: 10, right: 8, left: -18, bottom: 0 }}>
+  <defs>
+    <linearGradient id="cropTrendFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stopColor="#729b70" stopOpacity={0.28} />
+      <stop offset="95%" stopColor="#729b70" stopOpacity={0.01} />
+    </linearGradient>
+    <linearGradient id="diseaseTrendFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stopColor="#c58c62" stopOpacity={0.22} />
+      <stop offset="95%" stopColor="#c58c62" stopOpacity={0.01} />
+    </linearGradient>
+    <linearGradient id="yieldTrendFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stopColor="#b99a60" stopOpacity={0.2} />
+      <stop offset="95%" stopColor="#b99a60" stopOpacity={0.01} />
+    </linearGradient>
+  </defs>
+  <CartesianGrid strokeDasharray="3 5" stroke="#e5ebe3" vertical={false} />
+  <XAxis
+    dataKey="date"
+    tickFormatter={(value: string) => value.slice(5)}
+    minTickGap={24}
+    axisLine={false}
+    tickLine={false}
+    tick={{ fill: "#788078", fontSize: 11 }}
+  />
+  <YAxis
+    allowDecimals={false}
+    axisLine={false}
+    tickLine={false}
+    tick={{ fill: "#788078", fontSize: 11 }}
+  />
+  <Tooltip
+    labelFormatter={(value) => new Date(`${value}T00:00:00`).toLocaleDateString()}
+    contentStyle={{ border: "1px solid #dfe8df", borderRadius: 10, fontSize: 12 }}
+  />
+  <Area type="monotone" dataKey="crop" name="Crop" stroke="#729b70" fill="url(#cropTrendFill)" strokeWidth={2} />
+  <Area type="monotone" dataKey="disease" name="Disease" stroke="#c58c62" fill="url(#diseaseTrendFill)" strokeWidth={2} />
+  <Area type="monotone" dataKey="yield" name="Yield" stroke="#b99a60" fill="url(#yieldTrendFill)" strokeWidth={2} />
+</AreaChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+          <div className="tv-dashboard-trend-legend">
+            <span className="trend-crop"><i><img src="/images/ICON/crop-sprout-3d.png" alt="" /></i>Crop</span>
+            <span className="trend-disease"><i><img src="/images/ICON/disease-leaf-3d.png" alt="" /></i>Disease</span>
+            <span className="trend-yield"><i><img src="/images/ICON/yield-harvest-3d.png" alt="" /></i>Yield</span>
           </div>
         </section>
       </div>
-
-      <footer className="tv-dashboard-note">
-        <span>FIELD INTELLIGENCE</span>
-        <span>Decisions grounded in your farm data.</span>
-      </footer>
     </div>
   );
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
-  LayoutDashboard, Tractor, CloudSun, Sprout, Bug,
+  LayoutDashboard, Tractor, CloudSun, Sprout, Bug, Leaf,
   ChartNoAxesCombined, FlaskConical, Bell, Settings, LogOut,
 } from "lucide-react";
 import { Logo } from "../components/common/Brand";
@@ -30,7 +30,8 @@ const navigation: { title: string; items: NavigationItem[] }[] = [
     title: "Advisory",
     items: [
       { to: "/app/crops", label: "Crop recommendation", icon: Sprout },
-      { to: "/app/disease", label: "Disease detection", icon: Bug },
+      { to: "/app/disease", label: "Plant disease lab", icon: Bug },
+      { to: "/app/cotton-disease", label: "Cotton disease lab", icon: Leaf },
       { to: "/app/yield", label: "Yield prediction", icon: ChartNoAxesCombined },
       { to: "/app/fertilizer", label: "Fertilizer guidance", icon: FlaskConical },
     ],
@@ -67,7 +68,7 @@ export default function AppLayout() {
   const sidebar = (
     <div className="tv-sidebar-nav">
       <div className="tv-sidebar-brand">
-        <Logo light />
+        <Logo light size={32} />
       </div>
 
       <nav aria-label="Main navigation" className="tv-navigation-groups">
@@ -193,3 +194,8 @@ export default function AppLayout() {
     </div>
   );
 }
+
+
+
+
+

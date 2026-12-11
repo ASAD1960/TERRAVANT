@@ -1,4 +1,4 @@
-﻿export interface User {
+export interface User {
   id: string; full_name: string; email: string; phone: string | null; organization: string | null;
   language: string; status: string; role_names: string[]; created_at: string;
 }
@@ -48,7 +48,7 @@ export interface FertilizerResult {
 }
 export interface Dashboard {
   total_farms: number; total_area: number; area_unit: string; total_fields: number; prediction_counts: { crop: number; disease: number; yield: number };
-  recent_predictions: { type: string; id: string; summary: string; created_at: string }[]; unread_notifications: number;
+  recent_predictions: { type: string; id: string; summary: string; created_at: string; confidence: number | null; field_id: string | null; field_name: string | null }[]; unread_notifications: number;
 }
 export interface WeatherForecast {
   source: string; stale: boolean; latitude: number; longitude: number;

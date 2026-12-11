@@ -1,5 +1,4 @@
-﻿
-import type { ReactNode } from "react";
+﻿import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Logo } from "../../components/common/Brand";
 
@@ -8,14 +7,18 @@ export default function AuthShell({
   subtitle,
   children,
   footer,
+  intro,
+  className = "",
 }: {
   title: string;
   subtitle: string;
   children: ReactNode;
   footer: ReactNode;
+  intro?: ReactNode;
+  className?: string;
 }) {
   return (
-    <main className="tv-auth-scene">
+    <main className={`tv-auth-scene ${className}`}>
       <div className="tv-auth-backdrop" />
       <div className="tv-auth-atmosphere" />
       <div className="tv-auth-grain" />
@@ -29,6 +32,8 @@ export default function AuthShell({
             FIELD INTELLIGENCE PLATFORM
           </span>
         </header>
+
+        {intro && <aside className="tv-login-intro">{intro}</aside>}
 
         <section className="tv-auth-card">
           <div className="tv-auth-glass-highlight" />

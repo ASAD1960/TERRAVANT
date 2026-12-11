@@ -14,6 +14,7 @@ const Farms = lazy(() => import("./pages/farmer/Farms"));
 const FarmDetail = lazy(() => import("./pages/farmer/FarmDetail"));
 const Crop = lazy(() => import("./pages/farmer/CropRecommendation"));
 const Disease = lazy(() => import("./pages/farmer/DiseaseDetection"));
+const CottonDisease = lazy(() => import("./pages/farmer/CottonDiseaseDetection"));
 const Yield = lazy(() => import("./pages/farmer/YieldPrediction"));
 const Fertilizer = lazy(() => import("./pages/farmer/Fertilizer"));
 const Weather = lazy(() => import("./pages/farmer/Weather"));
@@ -36,6 +37,7 @@ export default function App() {
             <Route path="farms/:id" element={<FarmDetail />} />
             <Route path="crops" element={<Crop />} />
             <Route path="disease" element={<Disease />} />
+            <Route path="cotton-disease" element={<CottonDisease />} />
             <Route path="yield" element={<Yield />} />
             <Route path="fertilizer" element={<Fertilizer />} />
             <Route path="weather" element={<Weather />} />
