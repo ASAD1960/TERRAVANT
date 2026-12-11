@@ -74,7 +74,7 @@ export default function Dashboard() {
           </p>
         </div>
         <Link to="/app/farms" className="tv-dashboard-manage-link">
-          Manage farms <span aria-hidden="true">â†’</span>
+          Manage farms <span aria-hidden="true">→</span>
         </Link>
       </header>
       <div className="tv-dashboard-v2-grid">
@@ -167,7 +167,7 @@ export default function Dashboard() {
                   <h3>7-day forecast</h3>
                 </div>
                 <Link to="/app/weather" className="tv-dashboard-text-link">
-                  Full weather report â†’
+                  Full weather report →
                 </Link>
               </div>
 
