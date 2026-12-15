@@ -1,36 +1,298 @@
 # TERRAVANT
-
 ### Intelligence That Grows.
 
 **AI-Powered Agricultural Intelligence & Farm Management Platform**
 
----
-
-## 1. Introduction
-
-TERRAVANT is an AI-powered agricultural intelligence and farm management platform developed to support farmers and agricultural businesses through modern digital tools, machine-learning capabilities, and structured agricultural data management.
-
-Designed with agricultural workflows relevant to Punjab, Pakistan, TERRAVANT brings farm operations, field-level information, soil records, crop intelligence, plant-health monitoring, weather information, and agricultural decision support into a unified platform.
-
-The project combines a modern web application, a modular backend, persistent database storage, and integrated machine-learning models to create a foundation for more informed and organized agricultural management.
-
-Rather than treating agricultural activities as isolated tasks, TERRAVANT aims to connect farm management, soil information, crop conditions, and predictive intelligence within a single digital environment.
-
-### Key Focus Areas
-
-- Smart Farm and Field Management
-- Agricultural Data Management
-- Machine Learning and Predictive Analytics
-- Plant Disease Detection
-- Soil Measurement and Fertilizer Guidance
-- Weather-Aware Agricultural Intelligence
-- Data-Driven Decision Support
+<p align="center">
+  <strong>Connecting farm operations, agricultural data, and machine-learning intelligence in one platform.</strong>
+</p>
 
 ---
 
-## 2. Technology Stack
+## Overview
 
-TERRAVANT uses a modular technology stack designed to support maintainability, machine-learning integration, structured data management, and future expansion.
+TERRAVANT is an AI-powered agricultural intelligence and farm-management platform designed to help farmers and agricultural businesses organize farm information and explore data-informed decisions through a unified digital workspace.
+
+The platform brings together farm and field management, soil records, weather information, plant-health classification, crop and yield prediction, fertilizer guidance, analytics, and administrative capabilities. Its workflows are designed with agricultural use cases relevant to Punjab, Pakistan.
+
+TERRAVANT combines a React and TypeScript frontend, a FastAPI application backend, PostgreSQL persistence, and separately maintained machine-learning components. The architecture is modular: application services coordinate validation, authorization, data access, external integrations, and model inference.
+
+> **Important:** TERRAVANT is a decision-support platform, not a substitute for local agronomic expertise. Model outputs and guidance must be interpreted in light of their documented data limitations.
+
+## At a Glance
+
+| Area | Technology / Implementation |
+|---|---|
+| Web application | React, TypeScript, Vite |
+| API backend | Python, FastAPI, Pydantic |
+| Database | PostgreSQL, SQLAlchemy, Alembic |
+| Authentication | JWT, session management, RBAC |
+| Computer vision | PyTorch, TorchVision, TorchScript |
+| Tabular ML | Scikit-learn, Joblib |
+| Weather | Open-Meteo API |
+| Quality assurance | Pytest, Vitest, Ruff, TypeScript |
+| Engineering | GitHub Actions, Docker, Docker Compose |
+
+---
+
+## 1. Core Platform Capabilities
+
+### 1.1 Farm and Field Management
+
+TERRAVANT provides a structured workspace for organizing agricultural operations.
+
+- Register and manage farms.
+- Organize farms into individual fields.
+- Maintain field-level information.
+- Record soil tests and agricultural activities.
+- Associate soil information with individual fields.
+- Review farm information through a centralized dashboard.
+
+### 1.2 Crop Recommendation
+
+The crop-recommendation module processes agricultural and environmental parameters and generates crop classifications using a Scikit-learn model.
+
+**Current model limitation:** The integrated artifact was trained using synthetic demonstration data. It has not been independently validated against real Punjab field observations and must not be treated as a locally validated agronomic recommendation.
+
+The training pipeline requires an explicitly supplied CSV dataset. Experimental candidates are stored separately from production artifacts to reduce the risk of unintentionally replacing the integrated model.
+
+### 1.3 Yield Prediction
+
+The yield-prediction module processes agricultural and environmental inputs to estimate potential crop yield.
+
+**Current model limitation:** The integrated artifact also uses synthetic demonstration data and has not been validated against independent regional field observations.
+
+#### District-Level Forecasting Experiment
+
+A separate experimental study used historical Punjab crop statistics obtained through Data Darbar, sourced from Pakistan Bureau of Statistics data. It covered wheat, rice, maize, sugarcane, and cotton using aggregated district-level yield observations.
+
+Reported 2022–2024 evaluation:
+
+| Metric | Experimental Random Forest | Last-observed-yield baseline |
+|---|---:|---:|
+| MAE (t/ha) | 1.9218 | 1.7191 |
+| RMSE (t/ha) | 4.5204 | 3.9615 |
+| R² | 0.9722 | 0.9786 |
+
+The experimental model did **not** outperform the baseline and has not been integrated into production.
+
+These results concern aggregated district-level statistics. They do not establish predictive accuracy for an individual farm or field.
+
+The yield training pipeline requires an explicitly supplied CSV dataset and keeps experimental candidates separate from production artifacts.
+
+### 1.4 Plant Disease Detection
+
+TERRAVANT includes an image-classification model trained using the PlantVillage dataset.
+
+- 38 supported classification classes.
+- MobileNetV3-Small architecture.
+- PyTorch and TorchVision image processing.
+- TorchScript inference artifact.
+- Confidence reporting.
+- Image validation and uncertainty handling.
+- Model version and metadata tracking.
+
+**Reported held-out test accuracy: approximately 99.71%.**
+
+This is a dataset evaluation result, not independently established field accuracy. Performance on images captured in real farms may differ because of lighting, image quality, cultivar variation, disease stage, and environmental conditions.
+
+### 1.5 Cotton Condition Classification
+
+A separate cotton-focused image classifier extends TERRAVANT's plant-health capabilities.
+
+- Seven supported classification categories.
+- MobileNetV3-Small architecture.
+- PyTorch and TorchScript inference.
+- Confidence-based prediction reporting.
+- Dedicated model-registry integration.
+
+**Reported held-out test accuracy: approximately 98.74%.**
+
+The model has not yet undergone independent field validation across Punjab. Some supported categories describe pest-related or abiotic leaf conditions rather than infectious diseases.
+
+### 1.6 Soil Records and Evidence-Aware Fertilizer Guidance
+
+TERRAVANT provides a structured workflow for recording soil measurements and presenting preliminary, evidence-aware fertilizer guidance.
+
+**Soil record management**
+
+- Record nitrogen, phosphorus, and potassium measurements.
+- Capture nutrient-specific measurement units and laboratory methods.
+- Record soil pH.
+- Record electrical conductivity (EC), its unit, and test method.
+- Store laboratory name, report reference, overall test method, and test date.
+- Associate soil records with individual fields.
+
+**Guidance workflow**
+
+- Use manually supplied measurements or the latest saved soil record.
+- Give manually entered values priority over saved values.
+- Preserve the source, unit, and laboratory method for each measurement.
+- Identify missing measurement information.
+- Record crop growth stages.
+- Provide preliminary pH screening context.
+- Include electrical conductivity information when available.
+- Maintain a versioned recommendation ruleset.
+
+**Scientific safeguards**
+
+TERRAVANT does not automatically classify nitrogen, phosphorus, or potassium measurements as deficient or sufficient. Interpretation requires verified units, nutrient-specific laboratory methods, and applicable Punjab calibration.
+
+The current engine does not prescribe fertilizer application rates or claim to diagnose nutrient deficiencies. It directs users toward verified soil-test-based, crop-specific recommendations, including guidance from the Soil Fertility Research Institute (SFRI), Punjab.
+
+Unsupported nutrient thresholds and application rates are not presented as established scientific recommendations.
+
+### 1.7 Weather Intelligence
+
+- Retrieves weather information through the Open-Meteo API.
+- Supports weather context within agricultural workflows.
+- Provides a foundation for future weather-aware recommendations.
+
+### 1.8 Notifications, Analytics, and Administration
+
+- Centralized notifications.
+- Farm-related analytics and summaries.
+- Administrative visibility into platform activity.
+- Administrative user and model-management interfaces.
+- Audit logging and session-management functionality.
+
+---
+
+## 2. System Architecture
+
+TERRAVANT follows a modular client-server architecture. The frontend communicates with the FastAPI backend. Backend application services coordinate authorization, input validation, business workflows, persistence, external weather integration, and machine-learning inference.
+
+### 2.1 High-Level Architecture
+
+```mermaid
+flowchart TB
+    USER([Farmer / Business / Advisor / Admin])
+
+    subgraph PRESENTATION["Presentation Layer"]
+        WEB["React + TypeScript + Vite"]
+        WORKSPACES["Dashboard and Application Workspaces"]
+        WEB --> WORKSPACES
+    end
+
+    subgraph APPLICATION["Application Layer — FastAPI"]
+        API["REST API — /api/v1"]
+        AUTH["Authentication and Authorization"]
+        VALIDATION["Pydantic Validation"]
+        SERVICES["Application Services"]
+
+        API --> AUTH
+        API --> VALIDATION
+        API --> SERVICES
+    end
+
+    subgraph INTELLIGENCE["Agricultural Intelligence"]
+        CROP["Crop Recommendation"]
+        YIELD["Yield Prediction"]
+        PLANT["Plant Disease Classification"]
+        COTTON["Cotton Condition Classification"]
+        SOIL["Soil Records and Fertilizer Guidance"]
+        WEATHER["Weather Integration"]
+    end
+
+    subgraph PERSISTENCE["Persistence and Model Assets"]
+        DB[("PostgreSQL")]
+        MODELS[("Model Artifacts")]
+        UPLOADS[("Uploaded Image Storage")]
+    end
+
+    METEO["Open-Meteo API"]
+
+    USER --> WEB
+    WORKSPACES <-->|"HTTPS / REST / JSON"| API
+
+    SERVICES --> CROP
+    SERVICES --> YIELD
+    SERVICES --> PLANT
+    SERVICES --> COTTON
+    SERVICES --> SOIL
+    SERVICES --> WEATHER
+
+    SERVICES <--> DB
+    PLANT --> MODELS
+    COTTON --> MODELS
+
+    PLANT -.-> UPLOADS
+    COTTON -.-> UPLOADS
+
+    WEATHER <-->|"Weather Data"| METEO
+```
+
+*This diagram represents the logical platform architecture, not a claim that every module uses an identical persistence or upload path.*
+
+### 2.2 Prediction Request Lifecycle
+
+The following sequence illustrates the general request lifecycle. Exact persistence behavior and processing steps can vary by endpoint.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor User
+    participant UI as React Frontend
+    participant API as FastAPI Backend
+    participant Security as Authentication / Authorization
+    participant Service as Application Service
+    participant Model as ML Model
+    participant DB as PostgreSQL
+
+    User->>UI: Submit prediction request
+    UI->>API: Send HTTP request
+    API->>Security: Validate identity and access
+    Security-->>API: Authorization result
+    API->>Service: Validate and process input
+    Service->>Model: Execute inference when applicable
+    Model-->>Service: Prediction output
+    Service->>DB: Persist applicable record
+    DB-->>Service: Persistence result
+    Service-->>API: Structured result
+    API-->>UI: JSON response
+    UI-->>User: Display result
+```
+
+### 2.3 Machine-Learning Inference Pipeline
+
+```mermaid
+flowchart TD
+    INPUT["Validated Request"]
+    CHOICE{"Prediction Type"}
+
+    TABULAR["Tabular Preprocessing"]
+    IMAGE["Plant Image Validation and Preprocessing"]
+    COTTON["Cotton Image Validation and Preprocessing"]
+
+    SK["Scikit-learn Model"]
+    PV["PlantVillage TorchScript Model"]
+    CT["Cotton TorchScript Model"]
+
+    OUTPUT["Prediction Output"]
+    RESPONSE["Structured API Response"]
+    UI["Frontend Result Display"]
+
+    INPUT --> CHOICE
+
+    CHOICE -->|"Crop / Yield"| TABULAR
+    CHOICE -->|"Plant Image"| IMAGE
+    CHOICE -->|"Cotton Image"| COTTON
+
+    TABULAR --> SK
+    IMAGE --> PV
+    COTTON --> CT
+
+    SK --> OUTPUT
+    PV --> OUTPUT
+    CT --> OUTPUT
+
+    OUTPUT --> RESPONSE
+    RESPONSE --> UI
+```
+
+---
+
+## 3. Technology Stack
 
 ### Frontend Development
 
@@ -38,22 +300,22 @@ TERRAVANT uses a modular technology stack designed to support maintainability, m
 |---|---|
 | React | Component-based user interface |
 | TypeScript | Static typing and maintainable frontend code |
-| Vite | Development server and production build |
+| Vite | Development server and production build tooling |
 | Tailwind CSS | Interface styling and responsive layouts |
 | TanStack Query | Server-state and API data management |
 | React Router | Application navigation |
-| Recharts | Agricultural analytics and data visualization |
-| Zod | Frontend data validation |
+| Recharts | Analytics and data visualization |
+| Zod | Data validation |
 | Vitest | Frontend testing |
 
 ### Backend Development
 
 | Technology | Purpose |
 |---|---|
-| Python | Primary backend programming language |
+| Python | Primary backend language |
 | FastAPI | REST API and application services |
 | Pydantic | Request and response validation |
-| SQLAlchemy | Database ORM and data access |
+| SQLAlchemy | ORM and database access |
 | Alembic | Database schema migrations |
 | Pytest | Automated backend testing |
 | Ruff | Python linting and code quality |
@@ -76,180 +338,23 @@ TERRAVANT uses a modular technology stack designed to support maintainability, m
 | PyTorch | Deep-learning model development and inference |
 | TorchVision | Image transformations and computer vision |
 | MobileNetV3-Small | Lightweight image-classification architecture |
-| TorchScript | Model inference deployment |
+| TorchScript | Serialized model inference |
 
-### External Integrations
-
-| Technology | Purpose |
-|---|---|
-| Open-Meteo API | Weather information and integration |
-
-### DevOps and Development Tools
+### External Integrations and Engineering Tools
 
 | Technology | Purpose |
 |---|---|
+| Open-Meteo API | Weather integration |
 | Git | Version control |
 | GitHub | Source-code hosting |
 | GitHub Actions | Continuous integration |
 | Docker | Application containerization |
-| Docker Compose | Multi-service development and deployment |
+| Docker Compose | Multi-service configuration |
 | Node.js and npm | Frontend tooling and dependency management |
 
 ---
 
-## 3. Core Features
-
-### 3.1 Farm and Field Management
-
-TERRAVANT provides a centralized environment for organizing agricultural operations.
-
-Features include:
-
-- Register and manage farms.
-- Organize farms into individual fields.
-- Maintain field-level information.
-- Record soil tests and agricultural activities.
-- Associate soil information with individual fields.
-- Monitor farm information through a centralized dashboard.
-
-### 3.2 Crop Recommendation
-
-The crop recommendation module accepts agricultural and environmental parameters and generates crop predictions using a machine-learning classifier.
-
-Features include:
-
-- Agricultural input processing.
-- Machine-learning-based crop classification.
-- Structured prediction results.
-- Model metadata and version tracking.
-
-**Data limitation:** The currently integrated production artifact was trained using synthetic demonstration data. Its predictions have not been independently validated against real Punjab field observations and should not be treated as locally validated agronomic recommendations.
-
-The training pipeline requires an explicitly supplied CSV dataset. Experimental candidates are saved separately from production artifacts to prevent accidental replacement of the deployed model.
-
-### 3.3 Yield Prediction
-
-The yield prediction module estimates potential crop yield using agricultural and environmental inputs.
-
-Features include:
-
-- Crop and environmental input processing.
-- Machine-learning-based yield estimation.
-- Prediction result presentation.
-- Model metadata integration.
-
-**Data limitation:** The currently integrated production artifact uses synthetic demonstration data. It has not been validated against independent regional field observations.
-
-A separate experimental district-level forecasting study was conducted using historical Punjab crop statistics obtained through Data Darbar, sourced from Pakistan Bureau of Statistics data.
-
-The experiment covered wheat, rice, maize, sugarcane, and cotton, using historical district-level yield observations. Its 2022?2024 evaluation produced:
-
-| Metric | Experimental Random Forest | Last-observed-yield baseline |
-|---|---:|---:|
-| MAE (t/ha) | 1.9218 | 1.7191 |
-| RMSE (t/ha) | 4.5204 | 3.9615 |
-| R? | 0.9722 | 0.9786 |
-
-The experimental model did not outperform the baseline and has not been integrated into production.
-
-This dataset represents aggregated district-level statistics, not individual farm or field measurements. The experiment does not establish field-level predictive accuracy.
-
-The yield training pipeline also requires an explicitly supplied CSV dataset and saves experimental candidates separately from production artifacts.
-
-### 3.4 Plant Disease Detection
-
-TERRAVANT integrates an image-classification model trained using the PlantVillage dataset.
-
-Features include:
-
-- Image-based plant disease classification.
-- Support for 38 classes.
-- MobileNetV3-Small architecture.
-- PyTorch and TorchVision inference.
-- TorchScript model deployment.
-- Confidence reporting.
-- Image validation and uncertainty handling.
-- Model version and metadata tracking.
-
-**Held-out test accuracy: approximately 99.71%.**
-
-This result represents evaluation on the model's held-out dataset. It should not be interpreted as independently established field accuracy.
-
-### 3.5 Cotton Disease Detection
-
-A separate cotton-focused classification model extends the platform's plant-health capabilities.
-
-Features include:
-
-- Seven supported classification categories.
-- MobileNetV3-Small architecture.
-- PyTorch TorchScript inference.
-- Confidence-based prediction reporting.
-- Dedicated model registry integration.
-
-**Held-out test accuracy: approximately 98.74%.**
-
-The model has not yet undergone independent field validation across Punjab. Some supported categories also represent pest-related or abiotic leaf conditions rather than infectious diseases.
-
-### 3.6 Soil Records and Fertilizer Guidance
-
-TERRAVANT includes an evidence-aware soil measurement and fertilizer guidance workflow.
-
-**Soil record management**
-
-- Record nitrogen, phosphorus, and potassium measurements.
-- Capture nutrient-specific measurement units.
-- Record the laboratory method used for each nutrient.
-- Store soil pH measurements.
-- Record electrical conductivity (EC), its unit, and its test method.
-- Store laboratory name, report reference, overall test method, and test date.
-- Associate soil records with individual fields.
-
-**Evidence-aware fertilizer guidance**
-
-- Use manually supplied measurements or the latest saved soil record.
-- Give manually entered values priority over saved values.
-- Preserve the source of each nutrient measurement.
-- Retain measurement units and laboratory methods.
-- Identify missing measurement information.
-- Record crop growth stages.
-- Provide preliminary pH screening context.
-- Include electrical conductivity information when available.
-- Maintain a versioned recommendation ruleset.
-
-**Scientific limitations and safeguards**
-
-TERRAVANT does not automatically classify nitrogen, phosphorus, or potassium measurements as deficient or sufficient.
-
-Nutrient interpretation requires verified measurement units, nutrient-specific laboratory methods, and applicable Punjab calibration.
-
-The current engine does not prescribe fertilizer application rates or claim to diagnose nutrient deficiencies. It directs users toward verified soil-test-based, crop-specific recommendations, including guidance from the Soil Fertility Research Institute (SFRI), Punjab.
-
-The system is designed to avoid presenting unsupported fertilizer thresholds or application rates as scientifically established recommendations.
-
-### 3.7 Weather Integration
-
-- Weather information through Open-Meteo.
-- Weather-related context for agricultural decision support.
-- A foundation for future weather-aware recommendations.
-
-### 3.8 Notifications and Analytics
-
-- Centralized notifications.
-- Farm-related analytics and summaries.
-- Administrative visibility into platform activity.
-
-### 3.9 Authentication and Administration
-
-- User registration and authentication.
-- Role-based access control.
-- Protected application routes and API endpoints.
-- Administrative user and model-management interfaces.
-- Audit logging and session-management functionality.
-
----
-
-## 4. Machine-Learning Architecture
+## 4. Machine-Learning Architecture and Evaluation
 
 Machine-learning components are maintained separately from the primary application logic to support independent development, testing, and deployment.
 
@@ -261,7 +366,7 @@ Machine-learning components are maintained separately from the primary applicati
 | Yield Prediction | Scikit-learn | Yield estimation | Integrated; synthetic-data artifact; validation pending |
 | District Yield Forecast Experiment | Random Forest | Punjab district-level historical yield forecasting | Experimental; not approved for production |
 | Plant Disease Detection | MobileNetV3-Small | 38 classes | Integrated |
-| Cotton Disease Detection | MobileNetV3-Small | 7 classes | Integrated |
+| Cotton Condition Classification | MobileNetV3-Small | 7 classes | Integrated |
 | Fertilizer Guidance | Evidence-aware rules | Soil measurement and preliminary guidance | Integrated |
 
 ### 4.2 Disease Model Evaluation
@@ -276,32 +381,7 @@ Machine-learning components are maintained separately from the primary applicati
 
 These are held-out dataset evaluation results, not guarantees of real-world performance.
 
-### 4.3 Model Inference Pipeline
-
-```mermaid
-flowchart TD
-    INPUT["User Input"]
-    TYPE{"Prediction Type"}
-
-    INPUT --> TYPE
-
-    TYPE -->|"Crop / Yield"| TABULAR["Tabular Preprocessing"]
-    TYPE -->|"Plant Image"| IMAGE["Image Validation and Preprocessing"]
-    TYPE -->|"Cotton Image"| COTTON["Cotton Image Preprocessing"]
-
-    TABULAR --> SKLEARN["Scikit-learn / Joblib Model"]
-    IMAGE --> PV["PlantVillage TorchScript Model"]
-    COTTON --> SAR["Cotton TorchScript Model"]
-
-    SKLEARN --> RESULT["Prediction Result"]
-    PV --> RESULT
-    SAR --> RESULT
-
-    RESULT --> RESPONSE["Structured API Response"]
-    RESPONSE --> UI["Frontend Result Display"]
-```
-
-### 4.4 Responsible Model Use
+### 4.3 Responsible Model Use
 
 Before deploying agricultural models for operational decision-making, further work is necessary:
 
@@ -317,122 +397,44 @@ Disease classification should be treated as decision support, not a confirmed di
 
 ---
 
-## 5. System Architecture
+## 5. Security and Access Control
 
-TERRAVANT follows a modular client-server architecture.
+Security-related functionality includes:
 
-The frontend communicates with the FastAPI backend, which coordinates authentication, business logic, machine-learning inference, external integrations, and persistent storage.
+- Password-based authentication.
+- JWT-based access and refresh-token handling.
+- Server-side session management.
+- Role-based authorization.
+- Protected application routes and API endpoints.
+- Request and response validation.
+- Resource-ownership checks for protected records.
+- Session revocation and refresh-token lifecycle controls.
+- Rate limiting and audit logging.
+- Environment-based configuration.
+- Database migrations.
 
-### 5.1 High-Level Architecture
+### Production Security Considerations
 
-```mermaid
-flowchart TB
-    USER(["Farmer / Business / Advisor / Admin"])
+Before public production deployment, complete a security review covering:
 
-    subgraph FRONTEND["Presentation Layer"]
-        WEB["React + TypeScript + Vite"]
-        UI["Dashboard and User Workspaces"]
-        WEB --> UI
-    end
+- Authentication and session lifecycle.
+- Refresh-token rotation and reuse detection.
+- Authorization boundaries and resource ownership.
+- Database credentials, privileges, and network access.
+- Secret management and environment configuration.
+- CORS and trusted frontend origins.
+- File-upload validation and storage controls.
+- HTTPS and reverse-proxy configuration.
+- Dependency vulnerabilities.
+- Backup and recovery procedures.
 
-    subgraph BACKEND["Application Layer — FastAPI"]
-        API["REST API /api/v1"]
-        AUTH["Authentication and RBAC"]
-        VALIDATION["Pydantic Validation"]
-        SERVICES["Business Services"]
-
-        API --> AUTH
-        API --> VALIDATION
-        API --> SERVICES
-    end
-
-    subgraph INTELLIGENCE["Agricultural Intelligence"]
-        CROP["Crop Recommendation"]
-        YIELD["Yield Prediction"]
-        DISEASE["Plant Disease Detection"]
-        COTTON["Cotton Disease Detection"]
-        FERT["Soil and Fertilizer Guidance"]
-        WEATHER["Weather Integration"]
-    end
-
-    subgraph DATA["Persistence Layer"]
-        DB[("PostgreSQL")]
-        FILES[("Model Artifacts and Upload Storage")]
-    end
-
-    OPENMETEO["Open-Meteo API"]
-
-    USER --> FRONTEND
-    FRONTEND <-->|"HTTPS / REST / JSON"| API
-
-    SERVICES --> CROP
-    SERVICES --> YIELD
-    SERVICES --> DISEASE
-    SERVICES --> COTTON
-    SERVICES --> FERT
-    SERVICES --> WEATHER
-
-    SERVICES <--> DB
-    DISEASE --> FILES
-    COTTON --> FILES
-    WEATHER <-->|"Weather Data"| OPENMETEO
-```
-
-### 5.2 Prediction Request Flow
-
-```mermaid
-sequenceDiagram
-    autonumber
-    actor User
-    participant UI as React Frontend
-    participant API as FastAPI Backend
-    participant Auth as Authentication
-    participant Service as Prediction Service
-    participant ML as ML Model
-    participant DB as PostgreSQL
-
-    User->>UI: Submit prediction request
-    UI->>API: HTTP request
-    API->>Auth: Validate access
-    Auth-->>API: Authorization result
-
-    API->>Service: Validate and process input
-    Service->>ML: Execute prediction
-    ML-->>Service: Prediction result
-
-    Service->>DB: Store prediction record
-    DB-->>Service: Persistence result
-
-    Service-->>API: Structured response
-    API-->>UI: JSON response
-    UI-->>User: Display results
-```
-
-*The sequence illustrates the general prediction workflow. Exact persistence behavior depends on the individual prediction endpoint.*
-
-### 5.3 Deployment Architecture
-
-```mermaid
-flowchart TB
-    CLIENT["Browser / User"]
-
-    subgraph HOST["Docker Host"]
-        FRONT["Frontend Container"]
-        BACK["FastAPI Container"]
-        DB[("PostgreSQL Container")]
-        STORAGE[("Persistent Upload Storage")]
-    end
-
-    CLIENT -->|"HTTP :8080"| FRONT
-    FRONT -->|"API Requests :8000"| BACK
-    BACK -->|"SQLAlchemy"| DB
-    BACK --> STORAGE
-    BACK --> HEALTH["/health"]
-```
+Passing automated tests is not equivalent to a penetration test, security certification, or independent security audit.
 
 ---
 
-## 6. Project Structure
+## 6. Repository Structure
+
+The following is a simplified structural overview. Actual repository contents may include additional modules and development resources.
 
 ```text
 TERRAVANT/
@@ -451,10 +453,6 @@ TERRAVANT/
 │   │   ├── integrations/
 │   │   ├── middleware/
 │   │   ├── ml/
-│   │   │   ├── cotton_disease.py
-│   │   │   ├── disease.py
-│   │   │   ├── fertilizer.py
-│   │   │   └── registry.py
 │   │   ├── models/
 │   │   ├── repositories/
 │   │   ├── schemas/
@@ -462,9 +460,7 @@ TERRAVANT/
 │   │   └── main.py
 │   ├── tests/
 │   ├── Dockerfile
-│   ├── requirements.txt
-│   ├── requirements-dev.txt
-│   └── requirements-dl.txt
+│   └── requirements*.txt
 │
 ├── frontend/
 │   ├── public/
@@ -482,8 +478,6 @@ TERRAVANT/
 │
 ├── ml/
 │   ├── artifacts/
-│   │   ├── disease_detection/
-│   │   └── cotton_sar_disease/
 │   ├── crop_recommendation/
 │   ├── disease_detection/
 │   ├── fertilizer_recommendation/
@@ -502,8 +496,6 @@ TERRAVANT/
 └── README.md
 ```
 
-*This is a simplified structural overview. Actual repository contents may include additional modules and development resources.*
-
 ---
 
 ## 7. Getting Started
@@ -514,7 +506,7 @@ Install:
 
 - Git
 - Docker Desktop with Docker Compose
-- Node.js 22 or compatible version
+- Node.js (project-supported version)
 - Python 3.12 for local backend development
 
 ### 7.2 Clone the Repository
@@ -558,7 +550,7 @@ From the project root:
 docker compose up --build
 ```
 
-The backend Docker configuration should enable the optional deep-learning dependencies when both disease models are required. Check the Compose configuration and its `WITH_DL` setting before deployment.
+The backend Docker configuration should enable optional deep-learning dependencies when both disease models are required. Check the Compose configuration and its `WITH_DL` setting before deployment.
 
 Docker Compose starts the configured database, backend, and frontend services.
 
@@ -571,11 +563,11 @@ Docker Compose starts the configured database, backend, and frontend services.
 | API Documentation | http://localhost:8000/docs |
 | Health Check | http://localhost:8000/health |
 
-The backend startup process is configured to apply database migrations before launching the API.
+The backend startup configuration is intended to apply database migrations before launching the API.
 
 ### 7.6 Administrator Setup
 
-For a new deployment, use the administrator creation script included in the project.
+For a new deployment, use the administrator-creation script included in the project.
 
 The script securely prompts for the administrator password. Follow its instructions and verify that the administrator can authenticate successfully.
 
@@ -659,9 +651,9 @@ npm test
 npm run build
 ```
 
-### 9.4 Latest Verified Development Checks
+### 9.4 Reported Development Verification
 
-| Check | Latest Result |
+| Check | Reported Result |
 |---|---|
 | Backend test suite | 113 passed |
 | Frontend TypeScript typecheck | Passed |
@@ -671,11 +663,9 @@ npm run build
 | Electrical conductivity support | Implemented |
 | Evidence-aware fertilizer guidance | Implemented |
 
-The latest backend test run reported one non-blocking PyTorch TorchScript deprecation warning.
+The recorded backend test run included one non-blocking PyTorch TorchScript deprecation warning. The frontend build also reported non-blocking Zod/Rollup annotation warnings.
 
-The frontend production build also reported non-blocking Zod/Rollup annotation warnings.
-
-These results describe the tested development state, not a guarantee of production readiness.
+These results describe a tested development checkpoint, not a guarantee that every later revision has been tested or that the system is production-ready.
 
 ### 9.5 Continuous Integration
 
@@ -694,40 +684,7 @@ The backend Docker CI build enables `WITH_DL=true` to include deep-learning infe
 
 ---
 
-## 10. Security
-
-Security-related functionality includes:
-
-- Password-based authentication.
-- Protected API routes.
-- Role-based authorization.
-- Session management.
-- Request validation.
-- Rate limiting.
-- Audit logging.
-- Environment-based configuration.
-- Database migrations.
-
-### Production Security Considerations
-
-Before public production deployment, complete a security review covering:
-
-- Authentication and session lifecycle.
-- Refresh-token rotation and reuse detection.
-- Authorization boundaries.
-- Database access and permissions.
-- Secret management.
-- CORS configuration.
-- File upload validation and storage.
-- HTTPS and reverse-proxy configuration.
-- Dependency vulnerabilities.
-- Backup and recovery procedures.
-
-Never use demonstration credentials or development secrets in production.
-
----
-
-## 11. Current Development Status
+## 10. Current Development Status
 
 | Area | Status |
 |---|---|
@@ -737,15 +694,15 @@ Never use demonstration credentials or development secrets in production.
 | Role-based access control | Implemented |
 | Farm and field management | Implemented |
 | Soil records and activities | Implemented |
-| Nutrient-specific measurement metadata | Implemented |
+| Nutrient measurement metadata | Implemented |
 | Electrical conductivity recording | Implemented |
 | Evidence-aware fertilizer guidance | Implemented |
 | Notifications | Implemented |
 | Weather integration | Implemented |
-| Crop recommendation | Integrated; synthetic demonstration model; CSV-only experimental training |
-| Yield prediction | Integrated; synthetic demonstration model; CSV-only experimental training |
+| Crop recommendation | Integrated; synthetic demonstration model; validation pending |
+| Yield prediction | Integrated; synthetic demonstration model; validation pending |
 | Plant disease detection | Integrated; 38 classes |
-| Cotton disease detection | Integrated; 7 classes |
+| Cotton condition classification | Integrated; 7 classes |
 | Automated backend tests | Implemented |
 | Frontend validation and tests | Implemented |
 | Docker configuration | Implemented |
@@ -755,7 +712,7 @@ Never use demonstration credentials or development secrets in production.
 
 ---
 
-## 12. Roadmap
+## 11. Development Roadmap
 
 ### Agricultural Intelligence
 
@@ -784,7 +741,7 @@ Never use demonstration credentials or development secrets in production.
 
 ---
 
-## 13. Documentation
+## 12. Additional Documentation
 
 Additional technical documentation is maintained in the `docs/` directory.
 
@@ -797,7 +754,7 @@ Additional technical documentation is maintained in the `docs/` directory.
 
 ---
 
-## 14. Contributing
+## 13. Contributing
 
 Contributions, suggestions, and technical feedback are welcome.
 
@@ -811,7 +768,7 @@ For substantial changes:
 
 ---
 
-## 15. Author
+## 14. Author
 
 **Asad Yar**
 
@@ -822,7 +779,7 @@ Computer Science Graduate · Software Developer · AI & Machine Learning Enthusi
 
 ---
 
-## 16. License
+## 15. License
 
 No open-source license has been declared yet. All rights are reserved by the author unless a license is added to this repository.
 
@@ -830,6 +787,6 @@ No open-source license has been declared yet. All rights are reserved by the aut
 
 <p align="center">
   <strong>TERRAVANT</strong><br>
-  Intelligence That Grows.<br><br>
+  <em>Intelligence That Grows.</em><br><br>
   Built with purpose by Asad Yar.
 </p>
