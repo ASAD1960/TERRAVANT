@@ -78,6 +78,9 @@ def create_reset_token(user_id: str, pw_fingerprint: str) -> str:
 
 def decode_token(token: str, expected_type: str) -> dict:
     """Decode a JWT and enforce its required claim structure."""
+    if expected_type not in {"access", "refresh", "reset"}:
+        raise jwt.InvalidTokenError("unsupported token type")
+
     data = jwt.decode(
         token,
         get_settings().SECRET_KEY,
@@ -101,5 +104,9 @@ def decode_token(token: str, expected_type: str) -> dict:
 
     if not isinstance(data.get("exp"), (int, float)):
         raise jwt.InvalidTokenError("invalid expiration claim")
+
+    required_extra = "pwf" if expected_type == "reset" else "sid"
+    if not isinstance(data.get(required_extra), str) or not data[required_extra].strip():
+        raise jwt.InvalidTokenError("invalid token-specific claim")
 
     return data

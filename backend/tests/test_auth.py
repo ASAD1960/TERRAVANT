@@ -1,4 +1,4 @@
-﻿from tests.conftest import PW
+from tests.conftest import PW
 
 
 def test_register_duplicate_and_validation(client):
@@ -489,3 +489,87 @@ def test_successful_login_resets_failed_attempts(client):
         json={"email": email, "password": "Wrong-password1"},
     )
     assert blocked.status_code == 429
+
+
+def test_profile_update_cannot_escalate_privileges(client, farmer):
+    response = client.put(
+        "/api/v1/users/me",
+        headers=farmer,
+        json={
+            "full_name": "Safe Profile",
+            "role_names": ["admin"],
+            "status": "suspended",
+            "id": "attacker-controlled-id",
+        },
+    )
+
+    assert response.status_code == 200
+    profile = client.get("/api/v1/users/me", headers=farmer)
+
+    assert profile.status_code == 200
+    assert profile.json()["role_names"] == ["farmer"]
+    assert profile.json()["status"] == "active"
+    assert profile.json()["id"] != "attacker-controlled-id"
+
+
+def test_password_reset_revokes_multiple_sessions(client):
+    email = "multi-session-reset@example.com"
+    assert client.post(
+        "/api/v1/auth/register",
+        json={"full_name": "Multi Session", "email": email, "password": PW},
+    ).status_code == 201
+
+    first = client.post(
+        "/api/v1/auth/login", json={"email": email, "password": PW}
+    ).json()
+    second = client.post(
+        "/api/v1/auth/login", json={"email": email, "password": PW}
+    ).json()
+
+    reset = client.post(
+        "/api/v1/auth/forgot-password", json={"email": email}
+    )
+    assert reset.status_code == 200
+    token = reset.json()["dev_reset_token"]
+
+    changed = client.post(
+        "/api/v1/auth/reset-password",
+        json={"token": token, "new_password": "N3w-multi-session-pass!"},
+    )
+    assert changed.status_code == 200
+
+    for tokens in (first, second):
+        headers = {"Authorization": f"Bearer {tokens['access_token']}"}
+        assert client.get("/api/v1/users/me", headers=headers).status_code == 401
+        assert client.post(
+            "/api/v1/auth/refresh",
+            json={"refresh_token": tokens["refresh_token"]},
+        ).status_code == 401
+
+
+def test_concurrent_refresh_requests_cannot_both_succeed(client):
+    from concurrent.futures import ThreadPoolExecutor
+
+    tokens = client.post(
+        "/api/v1/auth/login",
+        json={"email": "farmer1@example.com", "password": PW},
+    ).json()
+    old_refresh = tokens["refresh_token"]
+
+    def refresh():
+        return client.post(
+            "/api/v1/auth/refresh",
+            json={"refresh_token": old_refresh},
+        )
+
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        responses = list(executor.map(lambda _: refresh(), range(2)))
+
+    statuses = sorted(response.status_code for response in responses)
+    assert statuses == [200, 401]
+
+    successful = next(response.json() for response in responses if response.status_code == 200)
+    headers = {"Authorization": f"Bearer {successful['access_token']}"}
+
+    # Reuse detection must revoke the session, including the winning replacement.
+    assert client.get("/api/v1/users/me", headers=headers).status_code == 401

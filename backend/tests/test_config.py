@@ -128,3 +128,121 @@ def test_invalid_production_database_urls_are_rejected(database_url):
             CORS_ORIGINS=PRODUCTION_SETTINGS["CORS_ORIGINS"],
             REDIS_URL=PRODUCTION_SETTINGS["REDIS_URL"],
         )
+
+
+def test_production_allows_smtp_to_be_unconfigured():
+    settings = Settings(
+        _env_file=None,
+        ENV="production",
+        SECRET_KEY="aB3dEf6hJk9mNp2qRs5uVw8xYz1AbCdEfGhIjKlMnOpQrStU",
+        **{
+            key: value
+            for key, value in PRODUCTION_SETTINGS.items()
+            if not key.startswith("SMTP_")
+        },
+    )
+    assert settings.is_prod is True
+    assert settings.SMTP_HOST is None
+
+
+def test_production_rejects_incomplete_smtp_configuration():
+    with pytest.raises(ValidationError):
+        Settings(
+            _env_file=None,
+            ENV="production",
+            SECRET_KEY="aB3dEf6hJk9mNp2qRs5uVw8xYz1AbCdEfGhIjKlMnOpQrStU",
+            SMTP_HOST="smtp.example.com",
+            **{
+                key: value
+                for key, value in PRODUCTION_SETTINGS.items()
+                if not key.startswith("SMTP_")
+            },
+        )
+
+
+def test_production_rejects_smtp_without_tls():
+    with pytest.raises(ValidationError):
+        Settings(
+            _env_file=None,
+            ENV="production",
+            SECRET_KEY="aB3dEf6hJk9mNp2qRs5uVw8xYz1AbCdEfGhIjKlMnOpQrStU",
+            SMTP_USE_TLS=False,
+            **{
+                key: value
+                for key, value in PRODUCTION_SETTINGS.items()
+                if key != "SMTP_USE_TLS"
+            },
+        )
+
+
+
+def test_production_rejects_surrounding_secret_whitespace():
+    with pytest.raises(ValidationError):
+        Settings(
+            _env_file=None,
+            ENV="production",
+            SECRET_KEY=" aB3dEf6hJk9mNp2qRs5uVw8xYz1AbCdEfGhIjKlMnOpQrStU ",
+            **PRODUCTION_SETTINGS,
+        )
+
+
+@pytest.mark.parametrize(
+    "database_url",
+    [
+        "postgresql://user:password@localhost:bad/terravant",
+        "postgresql://user:password@localhost:99999/terravant",
+    ],
+)
+def test_production_rejects_invalid_database_ports(database_url):
+    with pytest.raises(ValidationError):
+        Settings(
+            _env_file=None,
+            ENV="production",
+            SECRET_KEY="aB3dEf6hJk9mNp2qRs5uVw8xYz1AbCdEfGhIjKlMnOpQrStU",
+            DATABASE_URL=database_url,
+            **{
+                key: value
+                for key, value in PRODUCTION_SETTINGS.items()
+                if key != "DATABASE_URL"
+            },
+        )
+
+
+@pytest.mark.parametrize(
+    "origin",
+    [
+        "https://example.com:bad",
+        "https://example.com:99999",
+    ],
+)
+def test_production_rejects_invalid_cors_ports(origin):
+    with pytest.raises(ValidationError):
+        Settings(
+            _env_file=None,
+            ENV="production",
+            SECRET_KEY="aB3dEf6hJk9mNp2qRs5uVw8xYz1AbCdEfGhIjKlMnOpQrStU",
+            CORS_ORIGINS=[origin],
+            **{
+                key: value
+                for key, value in PRODUCTION_SETTINGS.items()
+                if key != "CORS_ORIGINS"
+            },
+        )
+
+
+def test_production_rejects_duplicate_cors_origins():
+    with pytest.raises(ValidationError):
+        Settings(
+            _env_file=None,
+            ENV="production",
+            SECRET_KEY="aB3dEf6hJk9mNp2qRs5uVw8xYz1AbCdEfGhIjKlMnOpQrStU",
+            CORS_ORIGINS=[
+                "https://terravant.example.com",
+                "https://terravant.example.com",
+            ],
+            **{
+                key: value
+                for key, value in PRODUCTION_SETTINGS.items()
+                if key != "CORS_ORIGINS"
+            },
+        )

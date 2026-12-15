@@ -73,3 +73,20 @@ def test_updates_reject_null_required_fields(client, farmer):
         headers=farmer,
     )
     assert response.status_code == 422
+
+
+def test_sql_like_farm_names_are_treated_as_data(client, farmer):
+    malicious_name = "Farm'); DROP TABLE users; --"
+
+    farm = _farm(client, farmer, malicious_name)
+
+    response = client.get(
+        f"/api/v1/farms/{farm['id']}",
+        headers=farmer,
+    )
+
+    assert response.status_code == 200
+    assert response.json()["farm_name"] == malicious_name
+
+    # Verify the users table and authentication still work.
+    assert client.get("/api/v1/users/me", headers=farmer).status_code == 200

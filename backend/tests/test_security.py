@@ -57,3 +57,42 @@ def test_token_extra_cannot_override_reserved_claims():
             __import__("datetime").timedelta(minutes=5),
             {"sub": "attacker"},
         )
+
+
+@pytest.mark.parametrize(
+    ("token_type", "extra_claims"),
+    [
+        ("access", {}),
+        ("access", {"sid": ""}),
+        ("refresh", {}),
+        ("refresh", {"sid": ""}),
+        ("reset", {}),
+        ("reset", {"pwf": ""}),
+    ],
+)
+def test_decode_rejects_missing_or_empty_token_specific_claims(
+    token_type, extra_claims
+):
+    claims = {
+        "sub": "user-1",
+        "type": token_type,
+        "iat": 1,
+        "exp": 9999999999,
+        "jti": "test-id",
+        **extra_claims,
+    }
+    token = jwt.encode(
+        claims,
+        get_settings().SECRET_KEY,
+        algorithm="HS256",
+    )
+
+    with pytest.raises(jwt.InvalidTokenError):
+        decode_token(token, token_type)
+
+
+def test_decode_rejects_unsupported_token_type():
+    token = create_access_token("user-1", "session-1")
+
+    with pytest.raises(jwt.InvalidTokenError):
+        decode_token(token, "unsupported")

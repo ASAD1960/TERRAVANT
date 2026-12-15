@@ -204,6 +204,9 @@ class Settings(BaseSettings):
             return self
 
         secret = self.SECRET_KEY.strip()
+        if secret != self.SECRET_KEY:
+            raise ValueError("Production SECRET_KEY cannot contain surrounding whitespace")
+
         normalized = secret.lower()
 
         placeholders = (
@@ -232,27 +235,43 @@ class Settings(BaseSettings):
             )
 
         database = urlparse(self.DATABASE_URL)
+        try:
+            database_port = database.port
+        except ValueError as exc:
+            raise ValueError("Production DATABASE_URL contains an invalid port") from exc
+
         if (
             database.scheme not in ("postgresql", "postgresql+psycopg2")
             or not database.hostname
             or not database.path.strip("/")
             or not database.username
             or not database.password
+            or (database_port is not None and not 1 <= database_port <= 65535)
         ):
             raise ValueError(
                 "Production DATABASE_URL must contain valid PostgreSQL credentials, host, and database name"
             )
 
-        if not self.CORS_ORIGINS or "*" in self.CORS_ORIGINS:
+        if (
+            not self.CORS_ORIGINS
+            or "*" in self.CORS_ORIGINS
+            or len(self.CORS_ORIGINS) != len(set(self.CORS_ORIGINS))
+        ):
             raise ValueError(
-                "Production CORS_ORIGINS must contain explicit allowed origins"
+                "Production CORS_ORIGINS must contain unique, explicit allowed origins"
             )
 
         for origin in self.CORS_ORIGINS:
             parsed = urlparse(origin)
+            try:
+                origin_port = parsed.port
+            except ValueError as exc:
+                raise ValueError("Production CORS origin contains an invalid port") from exc
+
             if (
                 parsed.scheme != "https"
                 or not parsed.hostname
+                or (origin_port is not None and not 1 <= origin_port <= 65535)
                 or parsed.path
                 or parsed.query
                 or parsed.fragment
@@ -266,16 +285,21 @@ class Settings(BaseSettings):
         if not self.REDIS_URL:
             raise ValueError("Production REDIS_URL is required")
 
-        if not all((
+        smtp_values = (
             self.SMTP_HOST,
             self.SMTP_USERNAME,
             self.SMTP_PASSWORD,
             self.SMTP_FROM_EMAIL,
-        )):
-            raise ValueError("Production SMTP host, username, password, and sender email are required")
+        )
 
-        if not self.SMTP_USE_TLS:
-            raise ValueError("Production SMTP_USE_TLS must be enabled")
+        if any(smtp_values):
+            if not all(smtp_values):
+                raise ValueError(
+                    "When SMTP is configured, host, username, password, and sender email are required"
+                )
+
+            if not self.SMTP_USE_TLS:
+                raise ValueError("Production SMTP_USE_TLS must be enabled")
 
         frontend = urlparse(self.FRONTEND_URL)
         if (
