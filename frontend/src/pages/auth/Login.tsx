@@ -41,7 +41,7 @@ export default function Login() {
     <AuthShell
       className="tv-login-scene"
       title="Welcome back."
-      subtitle="Sign in to continue managing your agricultural operation."
+      subtitle="Sign in with your registered email address and password to access your agricultural workspace."
       intro={
         <>
           <span className="tv-login-kicker">INTELLIGENCE THAT GROWS</span>
@@ -79,11 +79,13 @@ export default function Login() {
         {error && <Banner kind="error">{error}</Banner>}
 
         <TextField
-          label="Email"
+          label="Email address"
           type="email"
           autoComplete="email"
+          placeholder="you@example.com"
           {...register("email")}
           error={errors.email?.message}
+          hint="Use the email address associated with your TERRAVANT account."
         />
 
         <div className="space-y-2">
@@ -91,6 +93,7 @@ export default function Login() {
             label="Password"
             type="password"
             autoComplete="current-password"
+            placeholder="Enter your password"
             {...register("password")}
             error={errors.password?.message}
           />

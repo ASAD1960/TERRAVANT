@@ -49,6 +49,7 @@ export default function Register() {
 
   return (
     <AuthShell
+      className="tv-register-scene"
       title="Create your account"
       subtitle="Set up your TERRAVANT account to access agricultural insights and manage your operations."
       footer={

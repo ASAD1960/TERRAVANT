@@ -8926,3 +8926,13 @@
 .tv-password-guidelines li {
   padding-left: 0.15rem;
 }
+
+/* TERRAVANT auth heading typography */
+.tv-login-scene .tv-auth-heading h1,
+.tv-register-scene .tv-auth-heading h1 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(32px, 3.2vw, 43px);
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 1.15;
+}
