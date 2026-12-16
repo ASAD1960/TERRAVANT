@@ -1,4 +1,3 @@
-
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -51,7 +50,7 @@ export default function Register() {
   return (
     <AuthShell
       title="Create your account"
-      subtitle="Start with a clearer view of your agricultural operations."
+      subtitle="Set up your TERRAVANT account to access agricultural insights and manage your operations."
       footer={
         <>
           Already registered?{" "}
@@ -75,28 +74,39 @@ export default function Register() {
           </div>
 
           <div className="space-y-4">
-            <SelectField
-              label="Account type"
-              {...register("account_type")}
-              options={[
-                { value: "farmer", label: "Farmer" },
-                { value: "business", label: "Agricultural business" },
-              ]}
-            />
+            <div>
+              <SelectField
+                label="Account type"
+                {...register("account_type")}
+                options={[
+                  { value: "farmer", label: "Farmer" },
+                  { value: "business", label: "Agricultural business" },
+                ]}
+              />
+              <p className="hint mt-1">
+                {isBusiness
+                  ? "For agricultural companies and commercial farming operations."
+                  : "For individual farmers managing their farms and fields."}
+              </p>
+            </div>
 
             <TextField
               label="Full name"
               autoComplete="name"
+              placeholder="Enter your full name"
               {...register("full_name")}
               error={errors.full_name?.message}
+              hint="Enter the name you want associated with your account."
             />
 
             {isBusiness && (
               <TextField
                 label="Business name"
                 autoComplete="organization"
+                placeholder="Enter your business name"
                 {...register("organization")}
                 error={errors.organization?.message}
+                hint="Optional — you can add your business name later."
               />
             )}
           </div>
@@ -113,17 +123,20 @@ export default function Register() {
               label="Email address"
               type="email"
               autoComplete="email"
+              placeholder="you@example.com"
               {...register("email")}
               error={errors.email?.message}
+              hint="Use an email address you can access."
             />
 
             <TextField
               label="Phone number"
               type="tel"
               autoComplete="tel"
+              placeholder="Your contact number"
               {...register("phone")}
               error={errors.phone?.message}
-              hint="Optional"
+              hint="Optional."
             />
           </div>
         </div>
@@ -138,10 +151,17 @@ export default function Register() {
             label="Password"
             type="password"
             autoComplete="new-password"
-            hint="At least 10 characters, including letters and numbers."
+            placeholder="Create a password"
             {...register("password")}
             error={errors.password?.message}
           />
+          <ul className="tv-password-guidelines">
+            <li>At least 10 characters</li>
+            <li>At least one uppercase letter (A–Z)</li>
+            <li>At least one lowercase letter (a–z)</li>
+            <li>At least one number (0–9)</li>
+            <li>Special characters are allowed</li>
+          </ul>
         </div>
 
         <button

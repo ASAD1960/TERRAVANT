@@ -573,3 +573,72 @@ def test_concurrent_refresh_requests_cannot_both_succeed(client):
 
     # Reuse detection must revoke the session, including the winning replacement.
     assert client.get("/api/v1/users/me", headers=headers).status_code == 401
+
+
+def test_register_enforces_password_complexity(client):
+    base = {
+        "full_name": "Password Test",
+        "email": "password-policy@example.com",
+    }
+
+    valid = client.post(
+        "/api/v1/auth/register",
+        json={**base, "password": "SecurePass123"},
+    )
+    assert valid.status_code == 201
+
+    invalid_passwords = [
+        "lowercase123",   # Missing uppercase
+        "UPPERCASE123",   # Missing lowercase
+        "SecurePassword", # Missing number
+        "Short1A",        # Too short
+    ]
+
+    for index, password in enumerate(invalid_passwords):
+        response = client.post(
+            "/api/v1/auth/register",
+            json={
+                **base,
+                "email": f"weak-password-{index}@example.com",
+                "password": password,
+            },
+        )
+        assert response.status_code == 422
+
+
+def test_reset_enforces_password_complexity(client):
+    email = "reset-policy@example.com"
+
+    assert client.post(
+        "/api/v1/auth/register",
+        json={
+            "full_name": "Reset Policy",
+            "email": email,
+            "password": "SecurePass123",
+        },
+    ).status_code == 201
+
+    token = client.post(
+        "/api/v1/auth/forgot-password",
+        json={"email": email},
+    ).json()["dev_reset_token"]
+
+    invalid_passwords = [
+        "lowercase123",
+        "UPPERCASE123",
+        "SecurePassword",
+        "Short1A",
+    ]
+
+    for password in invalid_passwords:
+        response = client.post(
+            "/api/v1/auth/reset-password",
+            json={"token": token, "new_password": password},
+        )
+        assert response.status_code == 422
+
+    valid = client.post(
+        "/api/v1/auth/reset-password",
+        json={"token": token, "new_password": "NewSecure123"},
+    )
+    assert valid.status_code == 200

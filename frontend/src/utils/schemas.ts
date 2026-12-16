@@ -1,4 +1,4 @@
-﻿import { z } from "zod";
+import { z } from "zod";
 
 // Empty inputs arrive as "" â€” treat them as undefined (optional: skipped, required: error).
 const blankToUndef = (v: unknown) => (v === "" || v === null || (typeof v === "number" && Number.isNaN(v)) ? undefined : v);
@@ -17,7 +17,12 @@ export const registerSchema = z.object({
   phone: z.string().optional(),
   account_type: z.enum(["farmer", "business"]),
   organization: z.string().optional(),
-  password: z.string().min(10, "Use at least 10 characters").regex(/[A-Za-z]/, "Include a letter").regex(/\d/, "Include a number"),
+  password: z.string()
+    .min(10, "Use at least 10 characters")
+    .max(128, "Use no more than 128 characters")
+    .regex(/[A-Z]/, "Include an uppercase letter")
+    .regex(/[a-z]/, "Include a lowercase letter")
+    .regex(/[0-9]/, "Include a number"),
 });
 
 export const farmSchema = z.object({
@@ -61,8 +66,9 @@ export const resetPasswordSchema = z.object({
   new_password: z.string()
     .min(10, "Use at least 10 characters")
     .max(128, "Use no more than 128 characters")
-    .regex(/[A-Za-z]/, "Include a letter")
-    .regex(/\d/, "Include a number"),
+    .regex(/[A-Z]/, "Include an uppercase letter")
+    .regex(/[a-z]/, "Include a lowercase letter")
+    .regex(/[0-9]/, "Include a number"),
   confirm_password: z.string().min(1, "Confirm your password"),
 }).refine((v) => v.new_password === v.confirm_password, {
   path: ["confirm_password"],

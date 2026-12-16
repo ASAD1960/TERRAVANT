@@ -8912,3 +8912,17 @@
   object-fit: contain;
   display: block;
 }
+
+/* Password requirements */
+.tv-password-guidelines {
+  margin: 0.65rem 0 0;
+  padding-left: 1.25rem;
+  color: #53645a;
+  font-size: 0.8rem;
+  line-height: 1.65;
+  list-style: disc;
+}
+
+.tv-password-guidelines li {
+  padding-left: 0.15rem;
+}

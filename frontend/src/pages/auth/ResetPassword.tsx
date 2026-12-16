@@ -1,4 +1,4 @@
-﻿
+
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -124,10 +124,16 @@ export default function ResetPassword() {
                 label="New password"
                 type="password"
                 autoComplete="new-password"
-                hint="At least 10 characters, including letters and numbers."
                 {...register("new_password")}
                 error={errors.new_password?.message}
               />
+              <ul className="tv-password-guidelines">
+                <li>At least 10 characters</li>
+                <li>At least one uppercase letter (A–Z)</li>
+                <li>At least one lowercase letter (a–z)</li>
+                <li>At least one number (0–9)</li>
+                <li>Special characters are allowed</li>
+              </ul>
 
               <TextField
                 label="Confirm new password"

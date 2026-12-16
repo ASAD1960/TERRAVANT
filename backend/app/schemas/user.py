@@ -1,4 +1,4 @@
-﻿from datetime import datetime
+from datetime import datetime
 
 from pydantic import BaseModel, EmailStr, Field, field_validator
 
@@ -6,11 +6,12 @@ from app.schemas.common import ORM
 
 
 def _validate_password_strength(value: str) -> str:
-    if not (
-        any(char.isalpha() for char in value)
-        and any(char.isdigit() for char in value)
-    ):
-        raise ValueError("Password must contain letters and numbers")
+    if not any("A" <= char <= "Z" for char in value):
+        raise ValueError("Password must contain at least one uppercase letter")
+    if not any("a" <= char <= "z" for char in value):
+        raise ValueError("Password must contain at least one lowercase letter")
+    if not any("0" <= char <= "9" for char in value):
+        raise ValueError("Password must contain at least one number")
     return value
 
 
