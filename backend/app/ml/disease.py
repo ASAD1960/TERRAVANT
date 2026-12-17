@@ -1,5 +1,5 @@
 
-"""Plant disease inference using an optional PyTorch model.
+"""Plant disease inference using an ONNX Runtime model.
 
 Low-confidence predictions return an explicit uncertain result.
 Missing or invalid model artifacts produce ModelUnavailable.
@@ -10,6 +10,8 @@ import json
 import logging
 import threading
 
+import numpy as np
+import onnxruntime as ort
 from PIL import Image, UnidentifiedImageError
 
 from app.core.config import get_settings
@@ -26,16 +28,15 @@ def _load():
         settings = get_settings()
         directory = settings.ML_ARTIFACT_DIR / "disease_detection"
 
-        weights = directory / "model.pt"
+        model_path = directory / "model.onnx"
         classes_path = directory / "classes.json"
         metadata_path = directory / "metadata.json"
-
-        paths = (weights, classes_path, metadata_path)
+        paths = (model_path, classes_path, metadata_path)
 
         if not all(path.is_file() for path in paths):
             raise ModelUnavailable(
                 "Disease model artifacts are incomplete. "
-                "Train and deploy the disease detection model."
+                "Deploy the ONNX disease detection model."
             )
 
         try:
@@ -52,14 +53,8 @@ def _load():
             return _state
 
         try:
-            import torch
-            import torchvision.transforms as T
-
             meta = registry.metadata("disease_detection")
-
-            classes = json.loads(
-                classes_path.read_text(encoding="utf-8")
-            )
+            classes = json.loads(classes_path.read_text(encoding="utf-8"))
 
             if (
                 not isinstance(classes, list)
@@ -77,7 +72,6 @@ def _load():
                 raise ValueError("Invalid disease model version.")
 
             size = meta.get("image_size", 224)
-
             if (
                 not isinstance(size, int)
                 or isinstance(size, bool)
@@ -85,55 +79,71 @@ def _load():
             ):
                 raise ValueError("Invalid model image size.")
 
-            model = torch.jit.load(
-                str(weights),
-                map_location="cpu",
-            ).eval()
-
-            transform = T.Compose([
-                T.Resize((size, size)),
-                T.ToTensor(),
-                T.Normalize(
-                    [0.485, 0.456, 0.406],
-                    [0.229, 0.224, 0.225],
-                ),
-            ])
-
-            # Validate output shape before accepting the artifact.
-            with torch.inference_mode():
-                sample = torch.zeros(1, 3, size, size)
-                output = model(sample)
+            normalization = meta.get("normalization", {})
+            mean = np.asarray(
+                normalization.get("mean", [0.485, 0.456, 0.406]),
+                dtype=np.float32,
+            )
+            std = np.asarray(
+                normalization.get("std", [0.229, 0.224, 0.225]),
+                dtype=np.float32,
+            )
 
             if (
-                not isinstance(output, torch.Tensor)
-                or output.ndim != 2
-                or output.shape[0] != 1
-                or output.shape[1] != len(classes)
+                mean.shape != (3,)
+                or std.shape != (3,)
+                or not np.isfinite(mean).all()
+                or not np.isfinite(std).all()
+                or np.any(std <= 0)
+            ):
+                raise ValueError("Invalid image normalization metadata.")
+
+            session = ort.InferenceSession(
+                str(model_path),
+                providers=["CPUExecutionProvider"],
+            )
+
+            inputs = session.get_inputs()
+            outputs = session.get_outputs()
+
+            if (
+                len(inputs) != 1
+                or len(outputs) != 1
+                or inputs[0].name != "image"
+                or outputs[0].name != "logits"
+            ):
+                raise ValueError("Unexpected ONNX model interface.")
+
+            sample = np.zeros((1, 3, size, size), dtype=np.float32)
+            output = session.run(["logits"], {"image": sample})[0]
+
+            if (
+                output.shape != (1, len(classes))
+                or not np.isfinite(output).all()
             ):
                 raise ValueError(
-                    "Model output dimensions do not match disease classes."
+                    "Model output dimensions or values are invalid."
                 )
-
-            if not torch.isfinite(output).all():
-                raise ValueError("Model produced invalid test output.")
 
             _state.clear()
             _state.update(
-                torch=torch,
-                model=model,
-                tfm=transform,
+                session=session,
+                input_name=inputs[0].name,
+                output_name=outputs[0].name,
+                size=size,
+                mean=mean.reshape(1, 3, 1, 1),
+                std=std.reshape(1, 3, 1, 1),
                 classes=classes,
                 meta=meta,
                 signature=signature,
             )
-
             return _state
 
         except ModelUnavailable:
             raise
         except ImportError as exc:
             raise ModelUnavailable(
-                "PyTorch dependencies are unavailable. "
+                "ONNX Runtime dependencies are unavailable. "
                 "See requirements-dl.txt."
             ) from exc
         except Exception as exc:
@@ -182,45 +192,45 @@ def validate_image(raw: bytes) -> Image.Image:
 
 def predict_disease(img: Image.Image) -> dict:
     state = _load()
-    torch = state["torch"]
 
     try:
-        tensor = state["tfm"](img).unsqueeze(0)
+        resized = img.convert("RGB").resize(
+            (state["size"], state["size"]),
+            Image.Resampling.BILINEAR,
+        )
+        array = np.asarray(resized, dtype=np.float32) / 255.0
+        tensor = np.transpose(array, (2, 0, 1))[None, ...]
+        tensor = np.ascontiguousarray(
+            (tensor - state["mean"]) / state["std"],
+            dtype=np.float32,
+        )
 
-        with torch.inference_mode():
-            logits = state["model"](tensor)
+        logits = state["session"].run(
+            [state["output_name"]],
+            {state["input_name"]: tensor},
+        )[0]
 
-            if (
-                not isinstance(logits, torch.Tensor)
-                or logits.ndim != 2
-                or logits.shape[0] != 1
-                or logits.shape[1] != len(state["classes"])
-            ):
-                raise ValueError("Invalid disease model output.")
+        if (
+            logits.shape != (1, len(state["classes"]))
+            or not np.isfinite(logits).all()
+        ):
+            raise ValueError("Invalid disease model output.")
 
-            if not torch.isfinite(logits).all():
-                raise ValueError("Disease model returned invalid values.")
+        shifted = logits[0] - np.max(logits[0])
+        exp = np.exp(shifted)
+        probabilities = exp / exp.sum()
 
-            probabilities = torch.softmax(logits, dim=1)[0]
+        if not np.isfinite(probabilities).all():
+            raise ValueError("Invalid prediction probabilities.")
 
-            if not torch.isfinite(probabilities).all():
-                raise ValueError("Invalid prediction probabilities.")
-
-            top = torch.topk(
-                probabilities,
-                k=min(3, len(state["classes"])),
-            )
+        indices = np.argsort(probabilities)[::-1][:min(3, len(state["classes"]))]
 
         alternatives = [
             {
                 "label": state["classes"][int(index)],
-                "probability": round(float(probability), 4),
+                "probability": round(float(probabilities[index]), 4),
             }
-            for probability, index in zip(
-                top.values,
-                top.indices,
-                strict=True,
-            )
+            for index in indices
         ]
 
     except Exception as exc:
@@ -252,6 +262,7 @@ def predict_disease(img: Image.Image) -> dict:
             "not a confirmed diagnosis."
         ),
         "limitations": [
-            "Model trained on 38 PlantVillage classes.", "Field performance should be evaluated under local growing conditions.",
+            "Model trained on 38 PlantVillage classes.",
+            "Field performance should be evaluated under local growing conditions.",
         ],
     }

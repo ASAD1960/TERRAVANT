@@ -146,7 +146,7 @@ class _Registry:
                 (root / "disease_detection" / filename).is_file()
                 for filename in (
                     "metadata.json",
-                    "model.pt",
+                    "model.onnx",
                     "classes.json",
                 )
             ),
@@ -154,7 +154,7 @@ class _Registry:
                 (root / "cotton_sar_disease" / filename).is_file()
                 for filename in (
                     "metadata.json",
-                    "model.pt",
+                    "model.onnx",
                     "classes.json",
                 )
             ),
@@ -344,3 +344,4 @@ def predict_yield(f: dict) -> dict:
         ],
         "supported_crops": crops,
     }
+

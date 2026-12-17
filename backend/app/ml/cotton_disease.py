@@ -1,32 +1,38 @@
+
 """Inference for the separate TERRAVANT cotton SAR disease model."""
+
 import json
 import logging
 import threading
 
 import numpy as np
+import onnxruntime as ort
+from PIL import Image
 
 from app.core.config import get_settings
 from app.ml.registry import ModelUnavailable, registry
 
 log = logging.getLogger(__name__)
+
 _lock = threading.Lock()
 _state = {}
 
 
 def _load():
     global _state
+
     directory = get_settings().ML_ARTIFACT_DIR / "cotton_sar_disease"
-    weights = directory / "model.pt"
+    model_path = directory / "model.onnx"
     classes_file = directory / "classes.json"
     metadata_file = directory / "metadata.json"
+    paths = (model_path, classes_file, metadata_file)
 
-    if not all(p.is_file() for p in (weights, classes_file, metadata_file)):
-        raise ModelUnavailable("Cotton SAR model artifacts are incomplete.")
+    if not all(p.is_file() for p in paths):
+        raise ModelUnavailable("Cotton SAR ONNX model artifacts are incomplete.")
 
     try:
         signature = tuple(
-            (p.stat().st_mtime_ns, p.stat().st_size)
-            for p in (weights, classes_file, metadata_file)
+            (p.stat().st_mtime_ns, p.stat().st_size) for p in paths
         )
     except OSError as exc:
         raise ModelUnavailable("Cannot inspect cotton model artifacts.") from exc
@@ -38,6 +44,7 @@ def _load():
         try:
             meta = registry.metadata("cotton_sar_disease")
             classes = json.loads(classes_file.read_text(encoding="utf-8"))
+
             if (
                 not isinstance(classes, list)
                 or not classes
@@ -47,47 +54,59 @@ def _load():
                 raise ValueError("Invalid cotton class list.")
 
             size = meta.get("image_size")
-            if not isinstance(size, int) or not 64 <= size <= 1024:
+            if (
+                not isinstance(size, int)
+                or isinstance(size, bool)
+                or not 64 <= size <= 1024
+            ):
                 raise ValueError("Invalid image size in cotton metadata.")
 
             categories = meta.get("class_categories", {})
             if not isinstance(categories, dict):
                 raise ValueError("Invalid cotton class category mapping.")
 
-            import torch
-            from torchvision import transforms
+            mean = np.array([0.485, 0.456, 0.406], dtype=np.float32)
+            std = np.array([0.229, 0.224, 0.225], dtype=np.float32)
 
-            model = torch.jit.load(str(weights), map_location="cpu").eval()
-            transform = transforms.Compose([
-                transforms.Resize((size, size)),
-                transforms.ToTensor(),
-                transforms.Normalize(
-                    mean=[0.485, 0.456, 0.406],
-                    std=[0.229, 0.224, 0.225],
-                ),
-            ])
+            session = ort.InferenceSession(
+                str(model_path),
+                providers=["CPUExecutionProvider"],
+            )
 
-            with torch.inference_mode():
-                output = model(torch.zeros(1, 3, size, size))
+            inputs = session.get_inputs()
+            outputs = session.get_outputs()
 
             if (
-                not isinstance(output, torch.Tensor)
-                or output.ndim != 2
-                or tuple(output.shape) != (1, len(classes))
-                or not torch.isfinite(output).all()
+                len(inputs) != 1
+                or len(outputs) != 1
+                or inputs[0].name != "image"
+                or outputs[0].name != "logits"
+            ):
+                raise ValueError("Unexpected cotton ONNX model interface.")
+
+            sample = np.zeros((1, 3, size, size), dtype=np.float32)
+            output = session.run(["logits"], {"image": sample})[0]
+
+            if (
+                output.shape != (1, len(classes))
+                or not np.isfinite(output).all()
             ):
                 raise ValueError("Cotton model output validation failed.")
 
             _state = {
-                "torch": torch,
-                "model": model,
-                "transform": transform,
+                "session": session,
+                "input_name": inputs[0].name,
+                "output_name": outputs[0].name,
+                "size": size,
+                "mean": mean.reshape(1, 3, 1, 1),
+                "std": std.reshape(1, 3, 1, 1),
                 "classes": classes,
                 "categories": categories,
                 "metadata": meta,
                 "signature": signature,
             }
-            log.info("Loaded cotton SAR model version %s", meta["version"])
+
+            log.info("Loaded cotton SAR ONNX model version %s", meta["version"])
             return _state
 
         except ModelUnavailable:
@@ -99,20 +118,36 @@ def _load():
 
 def predict_cotton_disease(image):
     state = _load()
-    torch = state["torch"]
 
     try:
-        tensor = state["transform"](image).unsqueeze(0)
-        with torch.inference_mode():
-            logits = state["model"](tensor)
-            probabilities = torch.softmax(logits, dim=1)[0].cpu().numpy()
+        resized = image.convert("RGB").resize(
+            (state["size"], state["size"]),
+            Image.Resampling.BILINEAR,
+        )
+        array = np.asarray(resized, dtype=np.float32) / 255.0
+        tensor = np.transpose(array, (2, 0, 1))[None, ...]
+        tensor = np.ascontiguousarray(
+            (tensor - state["mean"]) / state["std"],
+            dtype=np.float32,
+        )
+
+        logits = state["session"].run(
+            [state["output_name"]],
+            {state["input_name"]: tensor},
+        )[0]
 
         if (
-            probabilities.ndim != 1
-            or len(probabilities) != len(state["classes"])
-            or not np.isfinite(probabilities).all()
+            logits.shape != (1, len(state["classes"]))
+            or not np.isfinite(logits).all()
         ):
-            raise ValueError("Invalid cotton model prediction output.")
+            raise ValueError("Invalid cotton model output.")
+
+        shifted = logits[0] - np.max(logits[0])
+        exp = np.exp(shifted)
+        probabilities = exp / exp.sum()
+
+        if not np.isfinite(probabilities).all():
+            raise ValueError("Invalid cotton prediction probabilities.")
 
         order = np.argsort(probabilities)[::-1][:3]
         top_index = int(order[0])
@@ -158,6 +193,7 @@ def predict_cotton_disease(image):
             ),
             "limitations": list(dict.fromkeys(limitations)),
         }
+
     except ModelUnavailable:
         raise
     except Exception as exc:
