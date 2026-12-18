@@ -1,6 +1,6 @@
 // Access token lives in memory only. The refresh token is kept in sessionStorage (cleared when the tab closes).
 // Trade-off: an httpOnly-cookie refresh flow is stronger against XSS and is recommended for production hardening.
-const BASE = "/api/v1";
+const BASE = import.meta.env.VITE_API_BASE_URL || "/api/v1";
 const RT_KEY = "tv_refresh";
 
 let accessToken: string | null = null;
@@ -54,6 +54,10 @@ async function tryRefresh(): Promise<boolean> {
     .catch(() => false)
     .finally(() => { refreshing = null; });
   return refreshing;
+}
+
+export async function restoreSession(): Promise<boolean> {
+  return tryRefresh();
 }
 
 export async function api<T>(path: string, opts: { method?: string; json?: unknown; form?: FormData; blob?: boolean } = {}, retried = false): Promise<T> {

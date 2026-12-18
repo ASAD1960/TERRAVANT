@@ -11,7 +11,7 @@ const CAPABILITIES = [
     description:
       "Compare suitable crops using soil and climate inputs. Understand the conditions and factors behind each recommendation.",
     status: "AVAILABLE",
-    symbol: "◈",
+    symbol: "CI",
   },
   {
     number: "02",
@@ -20,7 +20,7 @@ const CAPABILITIES = [
     description:
       "Follow seven-day forecasts for your fields, with attention to heat, frost and heavy rainfall.",
     status: "AVAILABLE",
-    symbol: "☼",
+    symbol: "WX",
   },
   {
     number: "03",
@@ -29,7 +29,7 @@ const CAPABILITIES = [
     description:
       "Explore per-hectare yield estimates alongside uncertainty ranges and model limitations.",
     status: "AVAILABLE",
-    symbol: "↗",
+    symbol: "YE",
   },
   {
     number: "04",
@@ -38,7 +38,7 @@ const CAPABILITIES = [
     description:
       "Review nutrient requirements and growth-stage guidance informed by available soil information.",
     status: "AVAILABLE",
-    symbol: "✳",
+    symbol: "FG",
   },
   {
     number: "05",
@@ -47,7 +47,7 @@ const CAPABILITIES = [
     description:
       "Analyze crop images to identify visible disease patterns using trained AI models.",
     status: "AVAILABLE",
-    symbol: "◇",
+    symbol: "DH",
   },
   {
     number: "06",
@@ -56,7 +56,7 @@ const CAPABILITIES = [
     description:
       "Organize farms, fields, soil tests and agricultural activities in one accessible workspace.",
     status: "AVAILABLE",
-    symbol: "◧",
+    symbol: "FR",
   },
 ];
 
@@ -166,7 +166,7 @@ function DashboardPreview() {
 
   const selected = details[activeStep];
 
-  const stageIcons = ["◎", "◉", "✳", "→"];
+  const stageIcons = WORKFLOW.map((step) => step.number);
 
   return (
     <div className="relative mx-auto w-full max-w-[560px]">
@@ -238,7 +238,7 @@ function DashboardPreview() {
                     }`}
                   >
                     <span
-                      className={`relative z-10 grid h-[42px] w-[42px] shrink-0 place-items-center rounded-full border-2 text-[19px] transition-all duration-200 ${
+                      className={`relative z-10 grid h-[42px] w-[42px] shrink-0 place-items-center rounded-full border-2 text-[10px] font-bold tracking-[0.08em] transition-all duration-200 ${
                         isActive
                           ? "border-[#1A3323] bg-[#1A3323] text-[#F8F6EF] shadow-[0_4px_12px_rgba(26,51,35,0.2)]"
                           : isComplete
@@ -250,7 +250,7 @@ function DashboardPreview() {
                     </span>
 
                     <span className="min-w-0 flex-1 border-b border-[#E6E0D4] pb-4 last:border-0">
-                      <span className="block text-[9px] font-bold tracking-[0.19em] text-[#A68A5B]">
+                      <span className="block text-[9px] font-bold leading-4 tracking-[0.16em] text-[#A68A5B]">
                         {step.tag}
                       </span>
                       <span className={`mt-2 block text-[14px] font-semibold leading-snug ${
@@ -258,14 +258,13 @@ function DashboardPreview() {
                       }`}>
                         {step.title}
                       </span>
-                      <span className="mt-1.5 block max-w-[390px] text-[11px] leading-5 text-[#858477]">
+                      <span className="mt-2 block max-w-[390px] text-[12px] leading-[1.7] text-[#858477]">
                         {step.description}
                       </span>
                       <span className={`mt-2 inline-block text-[8px] font-bold tracking-[0.14em] ${
                         isActive ? "text-[#8B7145]" : "text-[#A49D8D]"
                       }`}>
-                        {isActive ? "CURRENT STAGE" : "EXPLORE STAGE"} â†’
-                      </span>
+                        {isActive ? "CURRENT STAGE" : "EXPLORE STAGE"}<span className="ml-2 inline-flex h-3 w-3 align-middle"><ArrowIcon /></span></span>
                     </span>
                   </button>
                 );
@@ -294,7 +293,7 @@ function DashboardPreview() {
               <ul className="mt-3 grid gap-3">
                 {selected.inputs.map((input) => (
                   <li key={input} className="flex items-start gap-3 text-[11px] leading-5 text-[#536353]">
-                    <span className="mt-1 text-[10px] text-[#A68A5B]">◆</span>
+                    <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#A68A5B]" aria-hidden="true" />
                     {input}
                   </li>
                 ))}

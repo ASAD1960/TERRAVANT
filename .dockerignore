@@ -56,3 +56,7 @@ ml/multi_crop_disease/
 # Legacy PyTorch artifacts
 **/*.pt
 
+
+# Downloaded model caches
+**/.cache/
+**/huggingface/

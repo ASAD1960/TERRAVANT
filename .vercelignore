@@ -1,0 +1,26 @@
+﻿.git
+.vercel
+datasets/
+ml/experiments/
+ml/external_validation/
+ml/multi_crop_disease/
+.taste-skill-temp/
+.agents/
+.vscode/
+**/.venv/
+**/venv/
+**/node_modules/
+**/__pycache__/
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+**/tests/
+*.zip
+*.parquet
+*.coverage
+
+# Never upload local environment files
+.env
+.env.*
+**/.env
+**/.env.*

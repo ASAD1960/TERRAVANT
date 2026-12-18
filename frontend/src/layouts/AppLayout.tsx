@@ -160,7 +160,7 @@ export default function AppLayout() {
           onClick={() => setMobileOpen((open) => !open)}
           type="button"
         >
-          {mobileOpen ? "Close" : "Menu"}
+          {mobileOpen ? "Close navigation" : "Open navigation"}
         </button>
       </div>
 

@@ -17,3 +17,5 @@ psycopg2-binary>=2.9
 alembic>=1.13
 
 redis>=5.0
+
+onnxruntime==1.32.0

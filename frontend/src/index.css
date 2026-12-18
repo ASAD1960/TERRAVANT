@@ -3236,7 +3236,7 @@
       rgba(245, 249, 246, 0.87) 55%,
       rgba(245, 249, 246, 0.92) 100%
     ),
-    url("/images/Teal-Tinted%20Sunrise%20Farm%20Dashboard.png");
+    url("/images/Teal-Tinted%20Sunrise%20Farm%20Dashboard.webp");
   background-position: center top;
   background-size: cover;
   background-repeat: no-repeat;
@@ -5793,7 +5793,7 @@
 .tv-weather-hero {
   background:
     linear-gradient(90deg, rgba(8, 38, 25, .72), rgba(8, 38, 25, .25)),
-    url("/images/Teal-Tinted%20Sunrise%20Farm%20Dashboard.png") center 48% / cover no-repeat !important;
+    url("/images/Teal-Tinted%20Sunrise%20Farm%20Dashboard.webp") center 48% / cover no-repeat !important;
 }
 
 /* Weather heading refinements */

@@ -32,3 +32,5 @@ coverage/
 # Frontend backup copies
 *.backup
 *-backup
+.vercel
+.env*
