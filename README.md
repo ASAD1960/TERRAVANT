@@ -1,228 +1,198 @@
 # TERRAVANT
+
 ### Intelligence That Grows
 
-TERRAVANT is an AI-powered agricultural intelligence platform designed to support farmers and agricultural stakeholders with data-driven insights. It brings crop recommendations, disease detection, yield prediction, fertilizer guidance, farm management, and weather intelligence together in one integrated application.
+TERRAVANT is an AI-powered agricultural intelligence platform designed to support farmers and agricultural stakeholders with data-driven insights. It combines machine learning, agricultural analytics, weather intelligence, and farm management in one integrated platform.
+
+<p align="center">
+  <a href="https://terravant.vercel.app">
+    <strong>🌱 Explore Live Application ↗</strong>
+  </a>
+</p>
 
 ## Key Features
 
-- **Crop Recommendation:** Intelligent crop selection using agricultural data.
-- **Plant Disease Detection:** AI-powered identification across 38 plant disease and healthy classes.
-- **Cotton Disease Detection:** Specialized deep learning analysis for seven cotton disease classes.
-- **Yield Prediction:** Machine learning-based agricultural yield estimation.
-- **Fertilizer Guidance:** Data-driven fertilizer and nutrient recommendations.
-- **Farm Management:** Centralized farm and field organization.
-- **Weather Intelligence:** Integrated weather forecasts and field-specific insights.
-- **Analytics and Administration:** Prediction monitoring, notifications, and administrative management.
+- **Crop Recommendation** — Intelligent crop selection based on agricultural conditions.
+- **Plant Disease Detection** — AI-powered identification across 38 disease classes.
+- **Cotton Disease Detection** — Specialized detection across 7 cotton disease classes.
+- **Yield Prediction** — Machine learning-based agricultural yield forecasting.
+- **Fertilizer Guidance** — Data-driven fertilizer recommendations.
+- **Farm Management** — Centralized farm and field management.
+- **Weather Intelligence** — Weather forecasts and field-level insights.
+- **Analytics & Administration** — Activity monitoring and platform management.
 
 ## Technology Stack
 
-TERRAVANT combines modern web technologies, backend services, machine learning frameworks, and external data integrations.
+| Category | Technologies |
+|---|---|
+| Frontend | React 18, TypeScript, Vite |
+| Routing | React Router |
+| Data Management | TanStack Query |
+| Data Visualization | Recharts |
+| UI Icons | Lucide |
+| Backend | Python, FastAPI |
+| Database | PostgreSQL |
+| Machine Learning | Scikit-learn, PyTorch |
+| Model Formats | ONNX, Joblib, TorchScript |
+| Weather Integration | Open-Meteo |
+| Version Control | Git, GitHub |
+| Deployment | Vercel |
 
-| Category | Technology | Purpose |
-|---|---|---|
-| Frontend | React 18 | Interactive user interface |
-| Language | TypeScript | Type-safe frontend development |
-| Build Tool | Vite | Development and production builds |
-| Routing | React Router | Application navigation |
-| Data Management | TanStack Query | API data fetching and synchronization |
-| Visualization | Recharts | Charts and analytical visualizations |
-| Icons | Lucide | Interface iconography |
-| Backend | Python | Backend and ML integration |
-| API Framework | FastAPI | REST API and application services |
-| Database | PostgreSQL | Persistent application data |
-| Machine Learning | Scikit-learn | Traditional machine learning |
-| Deep Learning | PyTorch | Neural network development and inference |
-| Model Format | ONNX | Model interoperability and inference |
-| Weather API | Open-Meteo | Weather forecasts and meteorological data |
-| Version Control | Git and GitHub | Source control and collaboration |
-| Deployment | Vercel | Application hosting and deployment |
-
-## Platform Screenshots
-
-Explore the TERRAVANT interface and its major application workspaces.
+## Application Screenshots
 
 ### 1. Login
 
-The login interface provides secure account access to the TERRAVANT platform.
+The authentication interface provides users with a clean entry point to the TERRAVANT platform.
 
 ![TERRAVANT Login](Screenshots/Login%20in.png)
 
 ### 2. Create Account
 
-A registration interface that allows new users to create their TERRAVANT accounts.
+The registration interface allows new users to create an account and access the platform.
 
 ![TERRAVANT Create Account](Screenshots/Create%20Account.png)
 
 ### 3. Home Dashboard
 
-The central dashboard provides an overview of agricultural intelligence, weather information, and prediction activity.
+The main dashboard brings together weather information, prediction activity, and essential agricultural insights.
 
-![TERRAVANT Dashboard](Screenshots/Home%20Screen.png)
+![TERRAVANT Home Dashboard](Screenshots/Home%20Screen.png)
 
 ### 4. Cotton Disease Detection
 
-A specialized workspace for analyzing cotton crop images and identifying disease categories through deep learning.
+The cotton disease workspace provides AI-powered analysis to identify cotton-related diseases.
 
 ![Cotton Disease Detection](Screenshots/Cotton%20Diease%20Detection.png)
 
 ### 5. Plant Health Detection
 
-An AI-powered image analysis interface for identifying plant diseases and healthy plant conditions.
+The plant health workspace analyzes uploaded plant images to identify potential diseases using the 38-class classification model.
 
 ![Plant Health Detection](Screenshots/Plant%20Health%20Detection.png)
 
 ### 6. Crop Recommendation
 
-An intelligent workspace that helps users explore suitable crop recommendations using agricultural input data.
+The crop recommendation workspace evaluates agricultural input data to generate suitable crop recommendations.
 
 ![Crop Recommendation](Screenshots/Crop%20Recmendtion.png)
 
 ### 7. Fertilizer Guidance
 
-A dedicated interface for accessing fertilizer recommendations and nutrient-related agricultural guidance.
+The fertilizer workspace provides recommendations to support informed fertilizer selection and agricultural planning.
 
 ![Fertilizer Guidance](Screenshots/Fertilizer%20Guidance.png)
 
 ### 8. Yield Prediction
 
-A machine learning workspace for estimating agricultural yield and presenting prediction results.
+The yield prediction workspace uses machine learning to estimate agricultural production based on submitted field information.
 
 ![Yield Prediction](Screenshots/Yield%20Preiduction.png)
 
 ### 9. Farm and Field Management
 
-A centralized interface for organizing farms, managing fields, and accessing field-related information.
+The farm management workspace provides tools to organize farms, manage fields, and maintain agricultural records.
 
 ![Farm and Field Management](Screenshots/Farm%20%26%20Feild.png)
 
 ### 10. Weather Intelligence
 
-An integrated weather workspace that presents forecast information to support agricultural planning.
+The weather workspace presents weather conditions and forecast information to support field-level decisions.
 
 ![Weather Intelligence](Screenshots/Weather%20Inteligance.png)
 
 ### 11. Notifications
 
-A dedicated notification workspace for keeping users informed about relevant platform activities and updates.
+The notification interface helps users stay informed about platform updates and relevant activities.
 
 ![Notifications](Screenshots/Notifiction.png)
 
 ### 12. Administration Dashboard
 
-The administration workspace provides platform-level management and monitoring capabilities.
+The administration dashboard provides administrative visibility and management capabilities across the platform.
 
-![Admin Dashboard](Screenshots/Admin%20Dashboard.png)
+![Administration Dashboard](Screenshots/Admin%20Dashboard.png)
 
-## Detailed Platform Features
+## Platform Features
 
-### 1. Intelligent Crop Recommendation
+### Intelligent Crop Recommendation
 
-TERRAVANT provides a machine learning-based crop recommendation workflow to support agricultural planning.
+- Machine learning-based crop recommendation.
+- Agricultural input processing.
+- Data-driven crop selection.
+- Results presented through an accessible interface.
 
-- Processes agricultural input parameters.
-- Uses trained machine learning models to generate recommendations.
-- Presents suitable crop suggestions through a structured interface.
-- Helps users make informed crop-selection decisions.
+### AI Plant Disease Detection
 
-### 2. AI Plant Disease Detection
+- Image-based plant disease classification.
+- 38-class PlantVillage model.
+- Image upload and prediction workflow.
+- Classification results presented to the user.
 
-The Plant Health workspace uses a deep learning model based on the PlantVillage dataset.
+### Cotton Disease Intelligence
 
-- Supports 38 plant disease and healthy-plant classes.
-- Accepts plant images for analysis.
-- Processes images through the trained classification model.
-- Presents predicted disease categories and confidence information.
-- Provides a dedicated interface for plant health assessment.
+- Specialized cotton disease classification.
+- Seven-class detection model.
+- MobileNetV3-Small architecture.
+- Dedicated cotton disease analysis workspace.
 
-### 3. Cotton Disease Intelligence
+### Agricultural Yield Prediction
 
-The cotton disease workspace provides specialized AI-based analysis for cotton crop health.
+- Machine learning-based yield estimation.
+- Agricultural input processing.
+- Prediction results for agricultural planning.
 
-- Uses a MobileNetV3-Small deep learning architecture.
-- Supports seven cotton disease classes.
-- Processes uploaded cotton crop images.
-- Generates model-based disease predictions.
-- Provides a dedicated workflow for cotton disease analysis.
+### Fertilizer Guidance
 
-### 4. Agricultural Yield Prediction
+- Fertilizer recommendation workflow.
+- Crop and agricultural input processing.
+- Structured recommendation results.
 
-The yield prediction module applies machine learning to agricultural data to estimate crop production.
+### Farm and Field Management
 
-- Accepts relevant agricultural input parameters.
-- Processes inputs through the trained prediction model.
-- Generates estimated yield results.
-- Presents prediction information in a structured format.
-- Supports agricultural production planning.
+- Farm and field organization.
+- Field-specific information.
+- Centralized agricultural records.
+- Integration with field-level weather information.
 
-### 5. Fertilizer Guidance
+### Weather Intelligence
 
-The fertilizer guidance module helps users explore nutrient-related recommendations.
+- Open-Meteo weather integration.
+- Weather forecasts.
+- Field-specific weather information.
+- Weather conditions presented through dedicated visual components.
 
-- Provides fertilizer recommendation workflows.
-- Organizes nutrient information for easier interpretation.
-- Presents guidance through a dedicated interface.
-- Supports more informed fertilizer planning.
+### Dashboard and Analytics
 
-### 6. Farm and Field Management
+- Centralized dashboard.
+- Prediction activity monitoring.
+- Activity filtering across different time periods.
+- Agricultural information visualization.
 
-The farm management workspace centralizes agricultural property and field information.
+### Notifications and Administration
 
-- Organizes farm records.
-- Supports field creation and management.
-- Provides access to field-specific information.
-- Connects field information with relevant agricultural services.
-- Supports a structured farm management workflow.
-
-### 7. Weather Intelligence
-
-TERRAVANT integrates Open-Meteo weather data into its agricultural workflow.
-
-- Provides weather forecast information.
-- Supports field-specific weather queries.
-- Presents temperature, humidity, wind, and precipitation information.
-- Integrates weather insights into the platform dashboard.
-- Helps users consider weather conditions during agricultural planning.
-
-### 8. Dashboard and Analytics
-
-The dashboard brings important platform information into a centralized workspace.
-
-- Displays weather information.
-- Presents prediction activity.
-- Organizes agricultural intelligence services.
-- Provides activity monitoring across prediction categories.
-- Offers a unified starting point for platform navigation.
-
-### 9. Notifications and Administration
-
-The platform includes account and administration workflows.
-
-- User registration and authentication.
-- Role-based application access.
-- Notification management.
-- Dedicated administration workspace.
-- Centralized access to platform management features.
+- User notification interface.
+- Administrative dashboard.
+- Role-based platform access.
+- Centralized administration capabilities.
 
 ## System Architecture
 
-TERRAVANT uses a modular architecture that separates frontend presentation, backend application services, machine learning workflows, and persistent data storage.
+TERRAVANT follows a modular architecture that separates the frontend, backend services, machine learning components, database, and external integrations.
 
 ```mermaid
-flowchart TB
-    USER["Farmers and Administrators"]
+flowchart TD
+    U["Farmers and Administrators"]
 
-    subgraph FRONTEND["Frontend Application"]
-        UI["React + TypeScript"]
-        DASH["Dashboard and Analytics"]
-        WORK["Agricultural Workspaces"]
-        AUTH["Authentication and Access"]
+    subgraph FRONTEND["Frontend — React and TypeScript"]
+        UI["Application Interface"]
+        AUTH["Authentication"]
+        DASH["Dashboard and Workspaces"]
     end
 
-    subgraph BACKEND["Backend Services"]
-        API["FastAPI REST API"]
-        USERS["User and Farm Services"]
-        AGRI["Agricultural Intelligence Services"]
-        WEATHER["Weather Integration"]
+    subgraph BACKEND["Backend — FastAPI"]
+        API["REST API"]
+        SERVICES["Application Services"]
+        VALIDATION["Data Validation"]
     end
 
     subgraph ML["Machine Learning Layer"]
@@ -230,152 +200,240 @@ flowchart TB
         PLANT["Plant Disease Detection"]
         COTTON["Cotton Disease Detection"]
         YIELD["Yield Prediction"]
-        FERT["Fertilizer Guidance"]
+        FERT["Fertilizer Recommendation"]
     end
 
     DB[("PostgreSQL Database")]
-    EXT["Open-Meteo API"]
+    WEATHER["Open-Meteo Weather API"]
 
-    USER --> UI
-    UI --> DASH
-    UI --> WORK
+    U --> UI
     UI --> AUTH
-
-    DASH --> API
-    WORK --> API
+    UI --> DASH
     AUTH --> API
+    DASH --> API
+    API --> VALIDATION
+    VALIDATION --> SERVICES
 
-    API --> USERS
-    API --> AGRI
-    API --> WEATHER
+    SERVICES --> CROP
+    SERVICES --> PLANT
+    SERVICES --> COTTON
+    SERVICES --> YIELD
+    SERVICES --> FERT
 
-    AGRI --> CROP
-    AGRI --> PLANT
-    AGRI --> COTTON
-    AGRI --> YIELD
-    AGRI --> FERT
+    SERVICES <--> DB
+    SERVICES <--> WEATHER
 
-    USERS --> DB
-    AGRI --> DB
-    WEATHER --> EXT
+    CROP --> SERVICES
+    PLANT --> SERVICES
+    COTTON --> SERVICES
+    YIELD --> SERVICES
+    FERT --> SERVICES
+
+    SERVICES --> API
+    API --> UI
 ```
 
 ## Project Data Flow
 
-The platform follows a structured workflow from user input to backend processing, model inference, and result presentation.
+The following diagram illustrates how user input moves through the application and how results are processed and returned.
 
 ```mermaid
 flowchart TD
     A["User Input"] --> B["React Frontend"]
     B --> C["FastAPI Backend"]
-    C --> D{"Requested Service"}
+    C --> D["Input Validation"]
+    D --> E{"Select Service"}
 
-    D --> E["Crop Recommendation"]
-    D --> F["Plant Disease Analysis"]
-    D --> G["Cotton Disease Analysis"]
-    D --> H["Yield Prediction"]
-    D --> I["Fertilizer Guidance"]
-    D --> J["Weather Forecast"]
+    E --> F["Machine Learning Model"]
+    E --> G["Weather Integration"]
+    E --> H["Database Operations"]
 
-    E --> K["Machine Learning Processing"]
-    F --> K
-    G --> K
-    H --> K
-    I --> K
+    F --> I["Prediction Results"]
+    G --> J["Weather Data"]
+    H --> K["Stored or Retrieved Data"]
 
-    J --> L["Open-Meteo Integration"]
+    I --> L["API Response"]
+    J --> L
+    K --> L
 
-    K --> M["Prediction Results"]
-    L --> N["Weather Results"]
-
-    M --> O["Structured API Response"]
-    N --> O
-
-    O --> P["Frontend Visualization"]
-    P --> Q["User Insights"]
+    L --> M["Frontend Visualization"]
+    M --> N["Agricultural Insights"]
 ```
 
 ## Project Achievements
 
-TERRAVANT brings together full-stack application development, agricultural machine learning, deep learning, database integration, and external weather data into one unified platform. It includes a 38-class plant disease classification workflow, a seven-class cotton disease model, crop recommendation, yield prediction, fertilizer guidance, farm management, and weather intelligence. The project demonstrates how modern software engineering and AI technologies can be applied to practical agricultural decision support.
+TERRAVANT brings multiple agricultural intelligence capabilities together in one integrated platform. It combines a modern React and TypeScript frontend, a FastAPI backend, PostgreSQL data management, machine learning models for agricultural predictions, specialized cotton disease analysis, and external weather integration. The result is a unified platform designed to make agricultural information more accessible and support data-driven decision-making.
+
+## Project Structure
+
+```text
+TERRAVANT/
+│
+├── .github/
+│   └── workflows/
+│
+├── api/
+│
+├── backend/
+│   ├── alembic/
+│   │   └── versions/
+│   ├── api/
+│   ├── app/
+│   │   ├── api/
+│   │   │   └── v1/
+│   │   ├── core/
+│   │   ├── integrations/
+│   │   ├── middleware/
+│   │   ├── ml/
+│   │   ├── models/
+│   │   ├── repositories/
+│   │   ├── schemas/
+│   │   ├── services/
+│   │   └── utils/
+│   ├── storage/
+│   │   └── uploads/
+│   ├── tests/
+│   └── requirements.txt
+│
+├── datasets/
+│   ├── external/
+│   ├── processed/
+│   └── raw/
+│
+├── docs/
+│   ├── api/
+│   ├── diagrams/
+│   ├── sdd/
+│   ├── srs/
+│   └── thesis/
+│
+├── frontend/
+│   ├── public/
+│   │   └── images/
+│   │       ├── Brand Identity/
+│   │       ├── Field weather icon/
+│   │       ├── Fun BG/
+│   │       └── ICON/
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── charts/
+│   │   │   └── common/
+│   │   ├── hooks/
+│   │   ├── layouts/
+│   │   ├── pages/
+│   │   │   ├── admin/
+│   │   │   ├── auth/
+│   │   │   └── farmer/
+│   │   ├── routes/
+│   │   ├── services/
+│   │   ├── test/
+│   │   ├── types/
+│   │   └── utils/
+│   └── package.json
+│
+├── infrastructure/
+│   ├── deployment/
+│   ├── docker/
+│   └── monitoring/
+│
+├── ml/
+│   ├── artifacts/
+│   │   ├── cotton_sar_disease/
+│   │   ├── crop_recommendation/
+│   │   ├── disease_detection/
+│   │   ├── leaf_screening/
+│   │   └── yield_prediction/
+│   ├── crop_recommendation/
+│   ├── disease_detection/
+│   ├── fertilizer_recommendation/
+│   ├── multi_crop_disease/
+│   ├── shared/
+│   ├── yield_prediction/
+│   ├── experiments/
+│   └── external_validation/
+│
+├── Screenshots/
+├── scripts/
+├── test_images/
+├── tests/
+├── .gitignore
+├── .vercelignore
+└── README.md
+```
 
 ## Getting Started
 
 ### Prerequisites
 
-- Python 3.12+
+Make sure the following tools are installed:
+
+- Python 3.12 or later
 - Node.js and npm
 - PostgreSQL
 - Git
 
-### Clone the Repository
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/ASAD1960/TERRAVANT.git
 cd TERRAVANT
 ```
 
-### Backend Setup
+### 2. Configure the Backend
 
-```powershell
+```bash
 cd backend
 
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1
+```
 
+Activate the virtual environment.
+
+**Windows PowerShell**
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+**Linux / macOS**
+
+```bash
+source .venv/bin/activate
+```
+
+Install backend dependencies:
+
+```bash
 pip install -r requirements.txt
 ```
 
 Configure the required environment variables and PostgreSQL connection, then start the backend:
 
-```powershell
+```bash
 uvicorn app.main:app --reload --port 8000
 ```
 
-### Frontend Setup
+### 3. Configure the Frontend
 
 Open another terminal:
 
-```powershell
+```bash
 cd frontend
-
 npm install
 npm run dev
 ```
 
-The Vite development server will display the local frontend address in the terminal.
-
-## Repository Structure
-
-```text
-TERRAVANT/
-│
-├── backend/
-│   ├── app/
-│   ├── ml/
-│   └── requirements.txt
-│
-├── frontend/
-│   ├── public/
-│   ├── src/
-│   └── package.json
-│
-├── datasets/
-├── docs/
-│   └── diagrams/
-├── ml/
-├── Screenshots/
-├── README.md
-└── .gitignore
-```
+The frontend development server will start using Vite.
 
 ## Project Information
 
-| Field | Details |
+| Detail | Information |
 |---|---|
 | Project | TERRAVANT |
 | Tagline | Intelligence That Grows |
-| Category | Agricultural Technology, AI and Machine Learning |
+| Category | AI-Powered Agricultural Intelligence |
 | Developer | Asad Yar |
-| GitHub | [ASAD1960](https://github.com/ASAD1960) |
+| Frontend | React and TypeScript |
+| Backend | Python and FastAPI |
 | Repository | [ASAD1960/TERRAVANT](https://github.com/ASAD1960/TERRAVANT) |
+| Developer Profile | [ASAD1960](https://github.com/ASAD1960) |
