@@ -23,21 +23,33 @@ TERRAVANT is an AI-powered agricultural intelligence platform designed to suppor
 
 ## Technology Stack
 
-| Category | Technologies |
-|---|---|
-| Frontend | React 18, TypeScript, Vite |
-| Routing | React Router |
-| Data Management | TanStack Query |
-| Data Visualization | Recharts |
-| UI Icons | Lucide |
-| Backend | Python, FastAPI |
-| Database | PostgreSQL |
-| Machine Learning | Scikit-learn, PyTorch |
-| Model Formats | ONNX, Joblib, TorchScript |
-| Weather Integration | Open-Meteo |
-| Version Control | Git, GitHub |
-| Deployment | Vercel |
+TERRAVANT combines modern frontend engineering, modular backend services, machine learning, and cloud deployment technologies.
 
+| Layer | Technologies | Purpose |
+|---|---|---|
+| **Frontend** | React 18, TypeScript | Responsive, component-based interface |
+| **Build & Tooling** | Vite | Development and production builds |
+| **Routing** | React Router | Application navigation |
+| **Server State** | TanStack Query | API data fetching and caching |
+| **Visualization** | Recharts | Charts and analytics |
+| **UI Icons** | Lucide | Interface iconography |
+| **Backend** | Python, FastAPI | REST APIs and application services |
+| **Database** | PostgreSQL | Relational data persistence |
+| **Machine Learning** | Scikit-learn | Agricultural prediction models |
+| **Deep Learning** | PyTorch | Image classification models |
+| **Model Runtime** | ONNX Runtime, Joblib, TorchScript | Model serialization and inference |
+| **Weather Integration** | Open-Meteo API | Weather forecasts and field-level data |
+| **Version Control** | Git, GitHub | Source control and collaboration |
+| **Deployment** | Vercel | Frontend hosting and deployment |
+
+### Architecture Highlights
+
+- **Modern frontend:** React and TypeScript with reusable components.
+- **API-driven backend:** FastAPI with modular application services.
+- **Machine learning:** Dedicated models for crop recommendation, disease detection, and yield prediction.
+- **Data persistence:** PostgreSQL-backed application data management.
+- **External integration:** Open-Meteo weather data.
+- **Production deployment:** GitHub source control and Vercel hosting.
 ## Application Screenshots
 
 ### 1. Login
