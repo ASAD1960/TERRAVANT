@@ -23,14 +23,6 @@ It connects farm management, field-level information, weather intelligence, plan
 
 Rather than treating agricultural AI as an isolated prediction tool, TERRAVANT brings operational data and analytical capabilities into a unified platform.
 
-<p align="center">
-  <img src="docs/images/terravant-dashboard.png" alt="TERRAVANT application dashboard" width="100%">
-</p>
-
-<p align="center">
-  <em>Application dashboard — replace this placeholder with an actual product screenshot.</em>
-</p>
-
 ## Explore the Platform
 
 | Module | What it does |
@@ -48,111 +40,63 @@ Rather than treating agricultural AI as an isolated prediction tool, TERRAVANT b
 
 ## Visual Product Tour
 
-The platform is organized around agricultural workflows rather than disconnected AI demonstrations.
+Screenshots of the TERRAVANT application, arranged by user workflow and platform functionality.
 
-### 01 — Farm Management
-
-Organize farms and individual fields in a centralized workspace.
-
-- Register and manage farms.
-- Maintain field-level information.
-- Record soil tests and agricultural activities.
-- Associate soil information with individual fields.
-- Review farm information through a centralized dashboard.
+### 01 — Getting Started
 
 <p align="center">
-  <img src="docs/images/farm-management.png" alt="Farm and field management interface" width="100%">
+  <img src="Screenshots/Login%20in.png" alt="TERRAVANT Login" width="48%">
+  <img src="Screenshots/Create%20Account.png" alt="Create Account" width="48%">
 </p>
 
-### 02 — Plant Disease Intelligence
-
-Analyze plant images using an image-classification model trained on the PlantVillage dataset.
-
-- 38 supported classification classes.
-- MobileNetV3-Small model architecture.
-- Image validation and preprocessing.
-- Confidence-based prediction reporting.
-- Model metadata and version tracking.
-
-**Reported held-out test accuracy: 99.71%.**
-
-This is a dataset evaluation result, not independently established field accuracy.
+### 02 — Home Dashboard
 
 <p align="center">
-  <img src="docs/images/plant-disease.png" alt="Plant disease classification interface" width="100%">
+  <img src="Screenshots/Home%20Screen.png" alt="TERRAVANT Home Dashboard" width="90%">
 </p>
 
-### 03 — Cotton Condition Intelligence
+### 03 — AI and Machine Learning
 
-A dedicated image-classification workflow for cotton leaf conditions.
-
-- Seven classification categories.
-- MobileNetV3-Small architecture.
-- Confidence-based predictions.
-- Dedicated model integration.
-
-**Reported held-out test accuracy: 98.74%.**
-
-The supported categories include disease, pest-related, and abiotic leaf conditions. Independent validation across Punjab farms remains necessary.
+**Cotton Disease Detection**
 
 <p align="center">
-  <img src="docs/images/cotton-intelligence.png" alt="Cotton condition classification interface" width="100%">
+  <img src="Screenshots/Cotton%20Diease%20Detection.png" alt="Cotton Disease Detection" width="90%">
 </p>
 
-### 04 — Crop and Yield Intelligence
+**Plant Health Detection**
 
-TERRAVANT integrates tabular machine-learning workflows for crop classification and yield estimation.
+<p align="center">
+  <img src="Screenshots/Plant%20Health%20Detection.png" alt="Plant Health Detection" width="90%">
+</p>
 
-**Crop Recommendation**
-- Processes agricultural and environmental parameters.
-- Generates crop classifications.
-- Uses a Scikit-learn model.
+**Crop Recommendation and Fertilizer Guidance**
+
+<p align="center">
+  <img src="Screenshots/Crop%20Recmendtion.png" alt="Crop Recommendation" width="48%">
+  <img src="Screenshots/Fertilizer%20Guidance.png" alt="Fertilizer Guidance" width="48%">
+</p>
 
 **Yield Prediction**
-- Processes agricultural inputs.
-- Estimates potential crop yield.
-- Uses a separate Scikit-learn model.
-
-**Important model limitation:** The integrated crop and yield artifacts were trained using synthetic demonstration data. They have not been independently validated against real Punjab field observations. Their outputs should not be interpreted as validated agronomic recommendations.
 
 <p align="center">
-  <img src="docs/images/crop-yield-intelligence.png" alt="Crop and yield intelligence interface" width="100%">
+  <img src="Screenshots/Yield%20Preiduction.png" alt="Yield Prediction" width="90%">
 </p>
 
-### 05 — Soil Intelligence and Fertilizer Guidance
-
-A structured workflow for recording soil measurements and presenting preliminary, evidence-aware guidance.
-
-**Supported measurements**
-- Nitrogen, phosphorus, and potassium.
-- Soil pH.
-- Electrical conductivity (EC).
-- Measurement units and laboratory methods.
-- Laboratory references and test dates.
-- Crop growth stages.
-
-**Scientific safeguards**
-
-TERRAVANT does not automatically classify NPK measurements as deficient or sufficient. Interpretation requires verified measurement units, nutrient-specific laboratory methods, and applicable regional calibration.
-
-The current guidance engine does not prescribe fertilizer application rates or claim to diagnose nutrient deficiencies. It directs users toward verified soil-test-based recommendations, including guidance from Punjab's Soil Fertility Research Institute (SFRI).
+### 04 — Farm Operations and Weather
 
 <p align="center">
-  <img src="docs/images/soil-intelligence.png" alt="Soil records and fertilizer guidance interface" width="100%">
+  <img src="Screenshots/Farm%20%26%20Feild.png" alt="Farm and Field Management" width="48%">
+  <img src="Screenshots/Weather%20Inteligance.png" alt="Weather Intelligence" width="48%">
 </p>
 
-### 06 — Weather and Analytics
-
-Weather information is retrieved through the Open-Meteo API and incorporated into agricultural workflows.
-
-The analytics workspace provides operational summaries and prediction activity.
+### 05 — Notifications and Administration
 
 <p align="center">
-  <img src="docs/images/weather-analytics.png" alt="Weather and analytics interface" width="100%">
+  <img src="Screenshots/Notifiction.png" alt="Notifications" width="48%">
+  <img src="Screenshots/Admin%20Dashboard.png" alt="Admin Dashboard" width="48%">
 </p>
 
 ---
-
 ## System Architecture
 
 TERRAVANT uses a modular client-server architecture. The frontend communicates with a FastAPI backend, which coordinates application services, authorization, persistence, external integrations, and model inference.
