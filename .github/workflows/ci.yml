@@ -16,7 +16,12 @@ jobs:
           python -m crop_recommendation.train --help
           python -m yield_prediction.train --help
       - run: cd backend && python -m pytest -q --cov=app
-      - run: pip install pip-audit && pip-audit -r backend/requirements.txt
+      - name: Audit backend dependencies
+        run: |
+          pip install pip-audit
+          # Temporary exception: CVE-2026-137940.
+          # Reassess when Pillow publishes an official patched release.
+          pip-audit -r backend/requirements.txt --ignore-vuln CVE-2026-137940
   frontend:
     runs-on: ubuntu-latest
     steps:
